@@ -10,8 +10,10 @@ import type {
   Post,
   SiteSettings,
 } from "@/types/site";
-import { defaultSettings, DATASET_VERSION } from "@/data/demo";
+import { DATASET_VERSION } from "@/data/demo";
+import { operationalDefaults } from "@/data/organisation";
 import { getAdminDb } from "@/lib/firebase/admin";
+import { caseSchema, postSchema } from "@/lib/domain/validation";
 import type { PublicDataset, Repository } from "./repository";
 
 export const COLLECTIONS = {
@@ -23,6 +25,18 @@ export const COLLECTIONS = {
   applications: "applications",
   singletons: "singletons",
 } as const;
+
+/**
+ * Drops documents that don't match the current schema (for example records
+ * left by the earlier prototype) instead of failing the whole page.
+ */
+function onlyValid<T>(items: T[], schema: { safeParse: (v: unknown) => { success: boolean } }, label: string): T[] {
+  const valid = items.filter((i) => schema.safeParse(i).success);
+  if (valid.length !== items.length) {
+    console.warn(`[firestore] skipped ${items.length - valid.length} ${label} document(s) that do not match the current schema`);
+  }
+  return valid;
+}
 
 async function readAll<T>(name: string, idField?: string): Promise<T[]> {
   const snap = await getAdminDb().collection(name).get();
@@ -44,9 +58,9 @@ export function createFirestoreRepository(): Repository {
     return {
       version: DATASET_VERSION,
       generatedFor: "firestore",
-      settings: { ...defaultSettings, ...(settingsDoc.data() as Partial<SiteSettings> | undefined) },
-      cases,
-      posts,
+      settings: { ...operationalDefaults, ...(settingsDoc.data() as Partial<SiteSettings> | undefined) },
+      cases: onlyValid(cases, caseSchema, "case"),
+      posts: onlyValid(posts, postSchema, "post"),
       clinics,
       donations,
       disbursements,

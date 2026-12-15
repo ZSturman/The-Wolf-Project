@@ -1,17 +1,25 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
+import type { PublicSiteConfig } from "@/lib/data/mode";
 import type { Dataset } from "@/types/site";
 import { useSandboxState } from "./store";
 
-const ModeContext = createContext<"demo" | "firestore">("demo");
+const DEFAULT: PublicSiteConfig = { backend: "demo", site: "demo", intakeEnabled: false, donationUrl: null };
+const ConfigContext = createContext<PublicSiteConfig>(DEFAULT);
 
-export function ModeProvider({ mode, children }: { mode: "demo" | "firestore"; children: ReactNode }) {
-  return <ModeContext.Provider value={mode}>{children}</ModeContext.Provider>;
+export function ModeProvider({ config, children }: { config: PublicSiteConfig; children: ReactNode }) {
+  return <ConfigContext.Provider value={config}>{children}</ConfigContext.Provider>;
 }
 
+/** Data backend: "demo" (browser sandbox) or "firestore". */
 export function useMode() {
-  return useContext(ModeContext);
+  return useContext(ConfigContext).backend;
+}
+
+/** Full public site configuration (mode, feature flags). */
+export function useSiteConfig() {
+  return useContext(ConfigContext);
 }
 
 /**

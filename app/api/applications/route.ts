@@ -1,5 +1,5 @@
 import { error, json, rateLimited, readJson, serverClock } from "@/lib/api/http";
-import { isConnectedMode } from "@/lib/data/mode";
+import { intakeEnabled, isConnectedMode } from "@/lib/data/mode";
 import { getRepository } from "@/lib/data/repository";
 import { submitApplication } from "@/lib/domain/actions";
 
@@ -11,6 +11,8 @@ export const runtime = "nodejs";
  */
 export async function POST(request: Request) {
   if (!isConnectedMode()) return error("Submissions are disabled in this demonstration.", 403);
+  // Production intake requires INTAKE_ENABLED=true in addition to the admin setting.
+  if (!intakeEnabled()) return error("Applications are not open.", 403);
   if (rateLimited(request, "applications", 5)) return error("Too many requests", 429);
   const body = await readJson(request);
   if (!body || typeof body !== "object") return error("Invalid JSON body", 400);

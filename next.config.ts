@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
 const connected = process.env.DATA_BACKEND === "firestore";
+const production = connected && process.env.SITE_MODE === "production";
 
 /**
  * Content Security Policy. The demo loads no third-party scripts, images or
@@ -40,7 +41,7 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
           { key: "X-Frame-Options", value: "DENY" },
-          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          ...(production ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]),
         ],
       },
     ];
