@@ -55,7 +55,7 @@ export function CasesBrowser({ cases: serverCases, clinics }: { cases: DogCase[]
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search name, breed or condition"
-            className="w-full rounded-full border border-line bg-surface px-4 py-2.5 text-sm outline-none focus:border-pine"
+            className="w-full rounded-full border border-line bg-surface px-4 py-2.5 text-sm outline-none focus:border-brand"
           />
         </label>
       </div>

@@ -1,5 +1,5 @@
 {
-  "name": "tallgrass-lifeline-demo",
+  "name": "wolf-project-platform",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -11,15 +11,14 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:integration": "firebase emulators:exec --only auth,firestore --project demo-tallgrass \"vitest run --config vitest.integration.config.ts\"",
-    "emulators": "firebase emulators:start --only auth,firestore --project demo-tallgrass",
+    "test:integration": "firebase emulators:exec --only auth,firestore --project demo-wolf-project \"vitest run --config vitest.integration.config.ts\"",
+    "emulators": "firebase emulators:start --only auth,firestore --project demo-wolf-project",
     "seed:emulator": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 tsx scripts/seed-firestore.ts",
     "screenshots": "node scripts/capture-screenshots.mjs",
     "check": "npm run lint && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.2.8",
-    "@fontsource-variable/newsreader": "^5.2.10",
     "@markdoc/markdoc": "^0.5.7",
     "firebase": "^13.5.1",
     "firebase-admin": "^14.6.0",
@@ -44,5 +43,6 @@
   },
   "engines": {
     "node": ">=20.9"
-  }
+  },
+  "license": "MIT"
 }

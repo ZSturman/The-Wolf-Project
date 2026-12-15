@@ -13,7 +13,7 @@ const NAV = [
   { label: "Dashboard", href: "/admin" },
   { label: "Applications", href: "/admin/applications" },
   { label: "Cases", href: "/admin/cases" },
-  { label: "Journal", href: "/admin/posts" },
+  { label: "Stories", href: "/admin/posts" },
   { label: "Settings", href: "/admin/settings" },
 ];
 
@@ -42,7 +42,7 @@ function SignIn() {
   return (
     <main id="main" className="mx-auto w-full max-w-sm px-4 py-20">
       <h1 className="display text-3xl text-ink">Admin sign-in</h1>
-      <p className="mt-2 text-sm text-ink-soft">Connected mode. Use the emulator admin created by the seed script.</p>
+      <p className="mt-2 text-sm text-ink-soft">Administrators only. Access requires an account with the admin role.</p>
       <form onSubmit={submit} className="mt-6 space-y-4">
         {msg || error ? <Notice tone="error">{msg ?? error}</Notice> : null}
         <Field label="Email" required>
@@ -83,7 +83,7 @@ function Shell({ children }: { children: ReactNode }) {
           <Link href="/" className="flex items-center gap-2.5">
             <BrandMark className="h-8 w-8" />
             <span className="leading-tight">
-              <span className="block text-sm font-bold text-ink">Lifeline admin</span>
+              <span className="block text-sm font-bold text-ink">Wolf Project admin</span>
               <span className="block text-[0.7rem] text-ink-faint">← Back to site</span>
             </span>
           </Link>
@@ -104,12 +104,12 @@ function Shell({ children }: { children: ReactNode }) {
                     aria-current={isActive(pathname, item.href) ? "page" : undefined}
                     className={cn(
                       "flex items-center justify-between gap-3 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold",
-                      isActive(pathname, item.href) ? "bg-pine-soft text-pine-deep" : "text-ink-soft hover:bg-paper hover:text-ink",
+                      isActive(pathname, item.href) ? "bg-brand-soft text-brand-deep" : "text-ink-soft hover:bg-paper hover:text-ink",
                     )}
                   >
                     {item.label}
                     {pending ? (
-                      <span className="rounded-full bg-clay px-1.5 text-[0.7rem] text-white" aria-label={`${pending} new`}>
+                      <span className="rounded-full bg-accent px-1.5 text-[0.7rem] text-white" aria-label={`${pending} new`}>
                         {pending}
                       </span>
                     ) : null}

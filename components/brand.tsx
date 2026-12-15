@@ -1,25 +1,27 @@
+import Image from "next/image";
 import { cn } from "@/lib/cn";
 
 export const BRAND = {
-  name: "Tallgrass Lifeline",
-  tagline: "Emergency vet care, within reach",
-  region: "Bramble Valley",
+  name: "The Wolf Project",
+  tagline: "Your Dog Can Stay",
+  initiative: "An Access to Care Lifeline initiative under SGT Canines",
+  officialSite: "https://yourdogcanstay.com",
+  instagram: "https://www.instagram.com/_wolf_project/",
+  parentOrg: { name: "SGT Canines", href: "https://www.sgtcanines.com/" },
+  video: "https://www.youtube.com/watch?v=NMf8mlxO4sk",
 } as const;
 
-/** Original logo mark: tall grass blades under a rising sun. */
-export function BrandMark({ className }: { className?: string }) {
+/** The Wolf Project logo (organisation asset — see public/ASSETS-NOTICE.md). */
+export function BrandMark({ className, size = 44 }: { className?: string; size?: number }) {
   return (
-    <svg viewBox="0 0 64 64" aria-hidden="true" className={cn("h-10 w-10 shrink-0", className)}>
-      <rect width="64" height="64" rx="14" fill="#1f5a43" />
-      <path
-        d="M14 50c4-10 6-20 6-32M24 50c2-8 3-16 2-26M34 50c0-9 2-18 7-27M44 50c1-7 4-13 8-18"
-        stroke="#e2ece5"
-        strokeWidth="4"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <circle cx="46" cy="18" r="6" fill="#f6c945" />
-    </svg>
+    <Image
+      src="/brand/wolf-project-logo.png"
+      alt=""
+      width={size}
+      height={size}
+      priority
+      className={cn("shrink-0 rounded-full border border-line bg-white", className)}
+    />
   );
 }
 
@@ -28,10 +30,8 @@ export function BrandLockup({ className }: { className?: string }) {
     <span className={cn("flex items-center gap-3", className)}>
       <BrandMark />
       <span className="leading-tight">
-        <span className="block font-display text-lg font-semibold text-ink">{BRAND.name}</span>
-        <span className="block text-[0.7rem] font-bold uppercase tracking-[0.14em] text-clay-deep">
-          Fictional demo
-        </span>
+        <span className="block text-[0.7rem] font-bold uppercase tracking-[0.2em] text-ink-soft">{BRAND.name}</span>
+        <span className="block text-lg font-extrabold tracking-tight text-ink">{BRAND.tagline}</span>
       </span>
     </span>
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DogPortrait } from "@/components/dog-portrait";
+import { SampleBadge } from "@/components/sample-badge";
 import { CaseStatusBadge, Progress } from "@/components/ui";
 import type { Clinic, DogCase } from "@/types/site";
 
@@ -10,6 +11,7 @@ export function CaseCard({ entry, clinic }: { entry: DogCase; clinic?: Clinic })
         <DogPortrait art={entry.art} name={entry.name} decorative />
         <div className="absolute left-3 top-3 flex flex-wrap gap-2">
           <CaseStatusBadge status={entry.status} />
+          <SampleBadge />
         </div>
       </div>
       <div className="flex flex-1 flex-col p-5">

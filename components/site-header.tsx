@@ -6,12 +6,13 @@ import { useEffect, useId, useState } from "react";
 import { BrandLockup } from "@/components/brand";
 import { buttonClass } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { useSiteConfig } from "@/lib/sandbox/mode-context";
 
 export const NAV = [
   { label: "Cases", href: "/cases" },
   { label: "How it works", href: "/how-it-works" },
   { label: "Transparency", href: "/transparency" },
-  { label: "Journal", href: "/blog" },
+  { label: "Stories", href: "/blog" },
   { label: "About", href: "/about" },
 ] as const;
 
@@ -23,6 +24,8 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuId = useId();
+  const { site } = useSiteConfig();
+  const giveLabel = site === "demo" ? "Give (simulated)" : "Donate";
 
   useEffect(() => {
     if (!open) return;
@@ -33,9 +36,6 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">
-        Skip to content
-      </a>
       <div className="shell flex h-16 items-center justify-between gap-4">
         <Link href="/" onClick={() => setOpen(false)}>
           <BrandLockup />
@@ -50,7 +50,7 @@ export function SiteHeader() {
                   aria-current={isActive(pathname, item.href) ? "page" : undefined}
                   className={cn(
                     "rounded-full px-3.5 py-2 text-sm font-semibold transition-colors",
-                    isActive(pathname, item.href) ? "bg-pine-soft text-pine-deep" : "text-ink-soft hover:text-ink",
+                    isActive(pathname, item.href) ? "bg-brand-soft text-brand-deep" : "text-ink-soft hover:text-ink",
                   )}
                 >
                   {item.label}
@@ -65,7 +65,13 @@ export function SiteHeader() {
             Get help
           </Link>
           <Link href="/donate" className={buttonClass("primary", "min-h-10 py-2")}>
-            Give <span className="font-normal opacity-80">(simulated)</span>
+            {site === "demo" ? (
+              <>
+                Give <span className="font-normal opacity-80">(simulated)</span>
+              </>
+            ) : (
+              "Donate"
+            )}
           </Link>
         </div>
 
@@ -98,7 +104,7 @@ export function SiteHeader() {
                   aria-current={isActive(pathname, item.href) ? "page" : undefined}
                   className={cn(
                     "block rounded-xl px-3 py-3 text-base font-semibold",
-                    isActive(pathname, item.href) ? "bg-pine-soft text-pine-deep" : "text-ink",
+                    isActive(pathname, item.href) ? "bg-brand-soft text-brand-deep" : "text-ink",
                   )}
                 >
                   {item.label}
@@ -111,7 +117,7 @@ export function SiteHeader() {
               Get help
             </Link>
             <Link href="/donate" onClick={() => setOpen(false)} className={buttonClass("primary")}>
-              Give (simulated)
+              {giveLabel}
             </Link>
           </div>
         </nav>

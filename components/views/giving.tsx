@@ -78,7 +78,7 @@ export function SimulatedGiving({ cases: serverCases, initialCase }: { cases: Do
         <legend className="text-sm font-semibold text-ink">Frequency</legend>
         <div className="mt-2 inline-flex rounded-full border border-line p-1">
           {(["one-time", "monthly"] as const).map((k) => (
-            <label key={k} className={cn("cursor-pointer rounded-full px-4 py-2 text-sm font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-pine", kind === k ? "bg-ink text-white" : "text-ink-soft")}>
+            <label key={k} className={cn("cursor-pointer rounded-full px-4 py-2 text-sm font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand", kind === k ? "bg-ink text-white" : "text-ink-soft")}>
               <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
               {k === "one-time" ? "One-time" : "Monthly"}
             </label>
@@ -95,7 +95,7 @@ export function SimulatedGiving({ cases: serverCases, initialCase }: { cases: Do
               type="button"
               aria-pressed={amount === String(p)}
               onClick={() => setAmount(String(p))}
-              className={cn("min-h-11 rounded-full border px-5 text-sm font-semibold", amount === String(p) ? "border-pine bg-pine-soft text-pine-deep" : "border-line bg-surface text-ink")}
+              className={cn("min-h-11 rounded-full border px-5 text-sm font-semibold", amount === String(p) ? "border-brand bg-brand-soft text-brand-deep" : "border-line bg-surface text-ink")}
             >
               ${p}
             </button>
@@ -127,7 +127,7 @@ export function SimulatedGiving({ cases: serverCases, initialCase }: { cases: Do
 
       <Notice tone="demo">
         This is a simulation. There is no payment step and no card details are ever requested.{" "}
-        <Link href="/about#demo" className="font-semibold underline">Learn more</Link>
+        <Link href="/about#platform" className="font-semibold underline">Learn more</Link>
       </Notice>
 
       <Button type="submit">Record simulated {kind === "monthly" ? "monthly gift" : "gift"}</Button>

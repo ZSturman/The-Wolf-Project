@@ -23,7 +23,7 @@ function blankCase(clinics: Clinic[]): DogCase {
     condition: "",
     summary: "",
     clinicId: clinics[0]?.id ?? "",
-    region: "Bramble Valley",
+    region: "",
     goalUsd: 2500,
     raisedUsd: 0,
     status: "active",

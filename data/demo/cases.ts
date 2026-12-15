@@ -1,8 +1,8 @@
 import type { DogCase } from "@/types/site";
 
 /**
- * Fictional dogs. Names, families, clinics and medical histories are invented
- * for demonstration and do not describe real animals or people.
+ * Sample cases for the demonstration deployment. Names, families, clinics and
+ * medical histories are invented and do not describe real animals or people.
  */
 export const cases: DogCase[] = [
   {
@@ -40,7 +40,7 @@ The estimate was $6,800. The family could cover a deposit, but not the full amou
 - Two nights of ICU monitoring
 - Pain management and discharge medication
 
-> Every figure on this page is fictional. This case exists to demonstrate how the platform presents an active fundraising case.`,
+> This is a sample case. Every figure on this page is demonstration data, used to show how the platform presents an active fundraising case.`,
   },
   {
     slug: "clover",
@@ -71,7 +71,7 @@ Ultrasound confirmed an obstruction in the small intestine. The care plan is an 
 
 The family has paid for diagnostics. The lifeline is raising the surgical deposit so the procedure can be scheduled.
 
-> Clover is a fictional dog created for this demonstration.`,
+> Clover is a sample case created to demonstrate the platform.`,
   },
   {
     slug: "otis",
@@ -98,7 +98,7 @@ The family has paid for diagnostics. The lifeline is raising the surgical deposi
 
 An MRI at Riverbend Veterinary Specialists showed a ruptured disc. With surgery inside a short window, most dogs like Otis walk again.
 
-> Otis is a fictional dog created for this demonstration.`,
+> Otis is a sample case created to demonstrate the platform.`,
   },
   {
     slug: "marigold",
@@ -124,7 +124,7 @@ An MRI at Riverbend Veterinary Specialists showed a ruptured disc. With surgery 
 
 Her family called the clinic right away, and she was admitted within the hour.
 
-> Marigold is a fictional dog created for this demonstration.`,
+> Marigold is a sample case created to demonstrate the platform.`,
   },
   {
     slug: "pepper",
@@ -148,7 +148,7 @@ Her family called the clinic right away, and she was admitted within the hour.
     ],
     story: `Pepper is a working dog on a small farm. A jump from a truck bed went wrong, and X-rays showed a clean break of the femur.
 
-> Pepper is a fictional dog created for this demonstration.`,
+> Pepper is a sample case created to demonstrate the platform.`,
   },
   {
     slug: "biscuit",
@@ -173,7 +173,7 @@ Her family called the clinic right away, and she was admitted within the hour.
     ],
     story: `Biscuit collapsed in the garden on a hot afternoon. Ultrasound showed bleeding from a mass on his spleen.
 
-> Biscuit is a fictional dog created for this demonstration.`,
+> Biscuit is a sample case created to demonstrate the platform.`,
   },
   {
     slug: "sable",
@@ -197,7 +197,7 @@ Her family called the clinic right away, and she was admitted within the hour.
     ],
     story: `Sable stopped eating and began drinking far more than usual. Her family recognised that something was wrong and the clinic diagnosed pyometra.
 
-> Sable is a fictional dog created for this demonstration.`,
+> Sable is a sample case created to demonstrate the platform.`,
   },
   {
     slug: "tuck",
@@ -221,7 +221,7 @@ Her family called the clinic right away, and she was admitted within the hour.
     ],
     story: `Tuck was adopted before finishing his vaccine series and became very sick within days.
 
-> Tuck is a fictional dog created for this demonstration.`,
+> Tuck is a sample case created to demonstrate the platform.`,
   },
   {
     slug: "hazel",
@@ -245,7 +245,7 @@ Her family called the clinic right away, and she was admitted within the hour.
     ],
     story: `Hazel caught her side on a broken fence panel during a zoomie session.
 
-> Hazel is a fictional dog created for this demonstration.`,
+> Hazel is a sample case created to demonstrate the platform.`,
   },
   {
     slug: "moss",
@@ -269,6 +269,6 @@ Her family called the clinic right away, and she was admitted within the hour.
     ],
     story: `Memorial cases are part of honest reporting: not every emergency ends the way we hope.
 
-> Moss is a fictional dog created for this demonstration.`,
+> Moss is a sample case created to demonstrate the platform.`,
   },
 ];

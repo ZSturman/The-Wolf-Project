@@ -9,9 +9,9 @@ import { percent, usd } from "@/lib/domain/metrics";
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "accent";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-pine text-white hover:bg-pine-deep",
-  accent: "bg-clay text-white hover:bg-clay-deep",
-  secondary: "border border-line bg-surface text-ink hover:border-pine/40 hover:bg-pine-soft/40",
+  primary: "bg-brand text-white hover:bg-brand-deep",
+  accent: "bg-accent text-white hover:bg-accent-deep",
+  secondary: "border border-line bg-surface text-ink hover:border-brand/40 hover:bg-brand-soft/40",
   ghost: "text-ink hover:bg-ink/5",
   danger: "bg-red-700 text-white hover:bg-red-800",
 };
@@ -52,10 +52,10 @@ export function Button({
 /* ── Badges ─────────────────────────────────────────── */
 
 const caseStatus: Record<CaseStatus, { label: string; cls: string }> = {
-  active: { label: "Needs funding", cls: "bg-clay-soft text-clay-deep" },
-  funded: { label: "Funded", cls: "bg-pine-soft text-pine-deep" },
+  active: { label: "Needs funding", cls: "bg-brand-soft text-brand-deep" },
+  funded: { label: "Funded", cls: "bg-good-soft text-good" },
   "in-treatment": { label: "In treatment", cls: "bg-sky-soft text-[#1d4a6e]" },
-  completed: { label: "Recovered", cls: "bg-pine-soft text-pine-deep" },
+  completed: { label: "Recovered", cls: "bg-good-soft text-good" },
   memorial: { label: "In memory", cls: "bg-[#ecebea] text-ink-soft" },
 };
 
@@ -75,7 +75,7 @@ export function CaseStatusBadge({ status, className }: { status: CaseStatus; cla
 const appStatus: Record<ApplicationStatus, string> = {
   submitted: "bg-[#fdf3d0] text-[#6a4b00]",
   reviewing: "bg-sky-soft text-[#1d4a6e]",
-  approved: "bg-pine-soft text-pine-deep",
+  approved: "bg-good-soft text-good",
   declined: "bg-[#ecebea] text-ink-soft",
 };
 
@@ -124,7 +124,7 @@ export function Progress({
         aria-label={label ?? `${pct}% funded`}
         className={cn("w-full overflow-hidden rounded-full bg-line", size === "sm" ? "h-2" : "h-3")}
       >
-        <div className="h-full rounded-full bg-pine transition-[width] duration-500" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${pct}%` }} />
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-2 text-sm">
         <span>
@@ -218,7 +218,7 @@ export function Notice({
 }) {
   const tones = {
     info: "border-sky-soft bg-sky-soft/60 text-[#1d3a52]",
-    success: "border-pine/25 bg-pine-soft text-pine-deep",
+    success: "border-good/25 bg-good-soft text-good",
     error: "border-red-300 bg-red-50 text-red-900",
     demo: "border-notice bg-[#fdf6dc] text-[#4d3a00]",
   } as const;

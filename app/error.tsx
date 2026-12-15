@@ -12,7 +12,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
       <h1 className="font-display text-3xl font-semibold text-ink">Something went wrong</h1>
       <p className="mt-3 text-ink-soft">An unexpected error occurred. You can try again or return to the home page.</p>
       <div className="mt-6 flex justify-center gap-3">
-        <button onClick={reset} className="rounded-full bg-pine px-5 py-2.5 text-sm font-semibold text-white">Try again</button>
+        <button onClick={reset} className="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white">Try again</button>
         <Link href="/" className="rounded-full border border-line px-5 py-2.5 text-sm font-semibold text-ink">Home</Link>
       </div>
     </div>

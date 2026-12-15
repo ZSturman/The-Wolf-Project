@@ -1,6 +1,6 @@
 import type { Clinic } from "@/types/site";
 
-/** Fictional partner clinics in the fictional Bramble Valley region. */
+/** Sample partner clinics for the demonstration deployment (not real partners). */
 export const clinics: Clinic[] = [
   {
     id: "northgate-er",

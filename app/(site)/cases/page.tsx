@@ -5,7 +5,7 @@ import { getPublicData } from "@/lib/data/repository";
 
 export const metadata: Metadata = {
   title: "Cases",
-  description: "Fictional emergency cases with funding progress and treatment updates.",
+  description: "Emergency cases with funding progress and treatment updates.",
 };
 
 export default async function CasesPage() {
@@ -15,7 +15,7 @@ export default async function CasesPage() {
       <PageHeader
         eyebrow="Cases"
         title="Every dog, every dollar, every update"
-        intro="Cases open when an application is approved and stay public after treatment ends — including the ones that don't end the way everyone hoped. All dogs shown are fictional."
+        intro="Cases open when an application is approved and stay public after treatment ends — including the ones that don't end the way everyone hoped."
       />
       <div className="shell py-10 sm:py-12">
         <CasesBrowser cases={data.cases} clinics={data.clinics} />

@@ -18,7 +18,7 @@ export default function AdminPostsPage() {
 
   return (
     <>
-      <AdminPageHeader title="Journal" intro="Write and publish journal posts in Markdown." actions={<ButtonLink href="/admin/posts/new">New post</ButtonLink>} />
+      <AdminPageHeader title="Stories" intro="Write and publish stories and guides in Markdown." actions={<ButtonLink href="/admin/posts/new">New post</ButtonLink>} />
       {message ? <Notice tone="success" className="mb-4">{message}</Notice> : null}
       {posts.length === 0 ? (
         <EmptyState title="No posts yet" action={<ButtonLink href="/admin/posts/new">Write the first post</ButtonLink>} />
@@ -27,14 +27,14 @@ export default function AdminPostsPage() {
           {posts.map((p) => (
             <li key={p.slug} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <span className="min-w-0">
-                <Link href={`/admin/posts/${p.slug}`} className="font-semibold text-ink hover:text-pine">{p.title}</Link>
+                <Link href={`/admin/posts/${p.slug}`} className="font-semibold text-ink hover:text-brand">{p.title}</Link>
                 <span className="block text-xs text-ink-faint">
                   {POST_CATEGORIES[p.category]} · {formatDate(p.publishedAt, "short")}{p.featured ? " · Featured" : ""}
                 </span>
               </span>
               <span className="flex gap-3 text-sm">
-                <Link href={`/blog/${p.slug}`} className="text-pine hover:underline">View<span className="sr-only"> {p.title}</span></Link>
-                <Link href={`/admin/posts/${p.slug}`} className="text-pine hover:underline">Edit<span className="sr-only"> {p.title}</span></Link>
+                <Link href={`/blog/${p.slug}`} className="text-brand hover:underline">View<span className="sr-only"> {p.title}</span></Link>
+                <Link href={`/admin/posts/${p.slug}`} className="text-brand hover:underline">Edit<span className="sr-only"> {p.title}</span></Link>
                 <button type="button" onClick={() => setPending(p.slug)} className="text-red-700 hover:underline">Delete<span className="sr-only"> {p.title}</span></button>
               </span>
             </li>

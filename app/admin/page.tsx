@@ -38,7 +38,7 @@ export default function AdminDashboard() {
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {tiles.map((t) => (
           <li key={t.label}>
-            <Link href={t.href} className="card block p-5 transition-colors hover:border-pine/40">
+            <Link href={t.href} className="card block p-5 transition-colors hover:border-brand/40">
               <span className="block text-sm text-ink-soft">{t.label}</span>
               <span className="display mt-2 block text-3xl text-ink">{t.value}</span>
             </Link>
@@ -51,14 +51,14 @@ export default function AdminDashboard() {
         <section className="card p-5" aria-labelledby="queue-h">
           <div className="flex items-center justify-between">
             <h2 id="queue-h" className="font-semibold text-ink">Review queue</h2>
-            <Link href="/admin/applications" className="text-sm font-semibold text-pine underline underline-offset-4">Open queue</Link>
+            <Link href="/admin/applications" className="text-sm font-semibold text-brand underline underline-offset-4">Open queue</Link>
           </div>
           {queue.length ? (
             <ul className="mt-4 divide-y divide-line">
               {queue.slice(0, 5).map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-3 py-3">
                   <span className="min-w-0">
-                    <Link href={`/admin/applications?id=${a.id}`} className="font-semibold text-ink hover:text-pine">{a.dogName}</Link>
+                    <Link href={`/admin/applications?id=${a.id}`} className="font-semibold text-ink hover:text-brand">{a.dogName}</Link>
                     <span className="block truncate text-xs text-ink-faint">{formatDate(a.submittedAt, "short")} · {a.clinicName || "No clinic"}</span>
                   </span>
                   <ApplicationStatusBadge status={a.status} />
@@ -66,7 +66,7 @@ export default function AdminDashboard() {
               ))}
             </ul>
           ) : (
-            <p className="mt-4 text-sm text-ink-soft">Nothing waiting. <Link className="font-semibold text-pine underline" href="/apply">Submit a test application</Link>.</p>
+            <p className="mt-4 text-sm text-ink-soft">Nothing waiting. <Link className="font-semibold text-brand underline" href="/apply">Submit a test application</Link>.</p>
           )}
         </section>
       </div>
@@ -79,7 +79,7 @@ export default function AdminDashboard() {
         <ul className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {open.map((c) => (
             <li key={c.slug} className="rounded-2xl border border-line p-4">
-              <Link href={`/admin/cases/${c.slug}`} className="font-semibold text-ink hover:text-pine">{c.name}</Link>
+              <Link href={`/admin/cases/${c.slug}`} className="font-semibold text-ink hover:text-brand">{c.name}</Link>
               <p className="mb-3 text-xs text-ink-faint">{c.condition}</p>
               <Progress raised={c.raisedUsd} goal={c.goalUsd} size="sm" label={`${c.name}: funding progress`} />
             </li>

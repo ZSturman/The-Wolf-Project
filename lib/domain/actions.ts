@@ -128,7 +128,7 @@ export function reviewApplication(
       condition: "Under assessment",
       summary: `${existing.dogName}'s family applied for emergency support. Details will be added once the clinic confirms the treatment plan.`,
       clinicId: ds.clinics[0]?.id ?? "",
-      region: "Bramble Valley",
+      region: "Not specified",
       goalUsd: Math.max(100, existing.estimateUsd ?? 1000),
       raisedUsd: 0,
       status: "active",
@@ -141,7 +141,7 @@ export function reviewApplication(
           body: "The case has been verified with the treating clinic.",
         },
       ],
-      story: `${existing.dogName}'s case was created from an approved application in the demo sandbox.`,
+      story: `${existing.dogName}'s case was created from an approved application.`,
       createdAt: now.toISOString().slice(0, 10),
       applicationId: existing.id,
     };

@@ -141,7 +141,7 @@ function ApplicationsInner() {
                   type="button"
                   onClick={() => router.replace(`/admin/applications?id=${a.id}`, { scroll: false })}
                   aria-current={a.id === selected?.id ? "true" : undefined}
-                  className={cn("flex w-full items-center justify-between gap-3 px-4 py-3 text-left", a.id === selected?.id ? "bg-pine-soft/60" : "hover:bg-paper")}
+                  className={cn("flex w-full items-center justify-between gap-3 px-4 py-3 text-left", a.id === selected?.id ? "bg-brand-soft/60" : "hover:bg-paper")}
                 >
                   <span className="min-w-0">
                     <span className="block font-semibold text-ink">{a.dogName}</span>

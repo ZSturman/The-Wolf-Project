@@ -1,6 +1,7 @@
 "use client";
 
 import { CaseCard } from "@/components/case-card";
+import { SampleBadge } from "@/components/sample-badge";
 import { ButtonLink, EmptyState, Progress } from "@/components/ui";
 import { sortCasesForDisplay, summarize, usd, type FundSummary } from "@/lib/domain/metrics";
 import { useOverlay } from "@/lib/sandbox/mode-context";
@@ -37,9 +38,9 @@ export function FundSnapshot({ summary, phaseLabel }: { summary: FundSummary; ph
   ];
   return (
     <div className="card p-6 sm:p-8">
-      <p className="eyebrow">{phase} · simulated</p>
+      <p className="eyebrow flex items-center gap-2">{phase} <SampleBadge label="Sample figures" /></p>
       <p className="display mt-3 text-4xl text-ink sm:text-5xl">{usd(s.totalRaised)}</p>
-      <p className="mt-1 text-sm text-ink-soft">raised toward a {usd(s.goal)} pilot fund</p>
+      <p className="mt-1 text-sm text-ink-soft">raised toward a {usd(s.goal)} goal</p>
       <div className="mt-5">
         <Progress raised={s.totalRaised} goal={s.goal} label="Pilot fund progress" />
       </div>

@@ -1,31 +1,43 @@
 import type { Metadata } from "next";
 import { Notice, PageHeader } from "@/components/ui";
 import { ApplyForm } from "@/components/views/apply-form";
-import { isConnectedMode } from "@/lib/data/mode";
+import { intakeEnabled, siteMode } from "@/lib/data/mode";
 import { getPublicData } from "@/lib/data/repository";
 
 export const metadata: Metadata = {
-  title: "Apply for help (demo)",
-  description: "A demonstration intake form. Entries stay in your browser and are never sent.",
+  title: "Apply for help",
+  description: "Apply to The Wolf Project's Access to Care Lifeline for help with an emergency veterinary deposit.",
 };
 
 export default async function ApplyPage() {
+  const mode = siteMode();
   const { settings, clinics } = await getPublicData();
+  // Outside the demo, the server-side intake flag must also be on.
+  const accepting = mode === "demo" ? settings.acceptingApplications : settings.acceptingApplications && intakeEnabled();
+  const notice =
+    mode === "demo"
+      ? {
+          title: "This is a demonstration — please don't enter real details",
+          body: "Your answers are saved only in this browser's local storage and are never transmitted. No one at The Wolf Project will receive this application. If your dog needs help, contact your nearest emergency veterinary clinic.",
+        }
+      : mode === "development"
+        ? { title: "Development mode", body: "Submissions go to the configured non-production backend (normally the Firebase emulator). Use synthetic data only." }
+        : null;
   return (
     <>
       <PageHeader
-        eyebrow="Apply for help"
+        eyebrow="Get help"
         title="Emergency support application"
-        intro="A three-step intake form with validation, review and consent. Try it with the sample data."
+        intro="If your dog is facing an emergency and the upfront cost is the barrier, tell us what's happening."
       >
-        <Notice tone="demo" title="Please don't enter real details" className="mt-6 max-w-2xl">
-          {isConnectedMode()
-            ? "Connected development mode: submissions go to the locally configured backend (normally the Firebase emulator). Use synthetic data only."
-            : "This is a fictional demonstration. Your answers are saved only in this browser's local storage and are never transmitted. If your dog needs help, contact a real emergency clinic."}
-        </Notice>
+        {notice ? (
+          <Notice tone="demo" title={notice.title} className="mt-6 max-w-2xl">
+            {notice.body}
+          </Notice>
+        ) : null}
       </PageHeader>
       <div className="shell max-w-4xl py-10 sm:py-12">
-        <ApplyForm accepting={settings.acceptingApplications} closedMessage={settings.closedMessage} clinics={clinics} />
+        <ApplyForm accepting={accepting} closedMessage={settings.closedMessage} clinics={clinics} />
       </div>
     </>
   );

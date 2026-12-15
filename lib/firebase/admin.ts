@@ -18,7 +18,7 @@ function getApp(): App {
     app = getApps()[0];
     return app;
   }
-  const projectId = process.env.FIREBASE_PROJECT_ID || "demo-tallgrass";
+  const projectId = process.env.FIREBASE_PROJECT_ID || "demo-wolf-project";
   const usingEmulator = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
   if (usingEmulator) {
     app = initializeApp({ projectId });

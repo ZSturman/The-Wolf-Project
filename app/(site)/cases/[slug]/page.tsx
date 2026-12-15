@@ -14,7 +14,7 @@ export async function generateStaticParams(): Promise<Params[]> {
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
   const entry = (await getPublicData()).cases.find((c) => c.slug === slug);
-  return entry ? { title: `${entry.name} (fictional case)`, description: entry.summary } : { title: "Case" };
+  return entry ? { title: entry.name, description: entry.summary } : { title: "Case" };
 }
 
 export default async function CasePage({ params }: { params: Promise<Params> }) {

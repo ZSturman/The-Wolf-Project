@@ -3,7 +3,8 @@ import { cn } from "@/lib/cn";
 
 /**
  * Original, generated illustration used instead of photographs.
- * Every dog in the demo is fictional, so no real animal is depicted.
+ * Used for sample cases in the demonstration (no real animal is depicted) and
+ * as a fallback when a production case has no photograph.
  */
 export function DogPortrait({
   art,

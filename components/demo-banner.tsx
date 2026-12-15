@@ -1,30 +1,49 @@
 "use client";
 
 import Link from "next/link";
+import { BRAND } from "@/components/brand";
+import { useSiteConfig } from "@/lib/sandbox/mode-context";
 import { resetSandbox, useSandboxState } from "@/lib/sandbox/store";
-import { useMode } from "@/lib/sandbox/mode-context";
 
 /**
- * Permanent, non-dismissible disclaimer shown on every page.
+ * Mode banner. Demonstration and development modes are always labelled and
+ * cannot be dismissed. Production mode shows no banner.
  */
 export function DemoBanner() {
   const sandbox = useSandboxState();
-  const mode = useMode();
+  const { site } = useSiteConfig();
+  if (site === "production") return null;
+
+  if (site === "development") {
+    return (
+      <div role="region" aria-label="Development mode notice" className="bg-sky-soft text-[#16324a]">
+        <p className="shell py-2 text-[0.8125rem]">
+          <strong>Development mode.</strong> Connected to a non-production backend (normally the local Firebase
+          emulators). Use synthetic data only.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div role="region" aria-label="Demonstration notice" className="bg-notice text-[#2b2100]">
       <div className="shell flex flex-col gap-1 py-2 text-[0.8125rem] leading-snug sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <p>
-          <strong>Unofficial software demonstration.</strong>{" "}
+          <strong>Demonstration mode.</strong>{" "}
           <span className="hidden sm:inline">
-            Tallgrass Lifeline is fictional. No real charity operates or endorses this site; nothing you enter is
-            sent anywhere and no money moves.
+            Cases, applications and donations shown here are sample data. Nothing you enter is stored or sent,
+            and no payments are processed.
           </span>
-          <span className="sm:hidden">Fictional organisation — nothing is sent and no money moves.</span>{" "}
-          <Link href="/about#demo" className="font-semibold underline underline-offset-2">
-            Learn more
+          <span className="sm:hidden">Sample data only — nothing is sent and no payments are processed.</span>{" "}
+          <a href={BRAND.officialSite} className="font-semibold underline underline-offset-2" rel="noreferrer" target="_blank">
+            Official website<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          {" · "}
+          <Link href="/about#platform" className="font-semibold underline underline-offset-2">
+            About this demo
           </Link>
         </p>
-        {mode === "demo" && sandbox ? (
+        {sandbox ? (
           <button
             type="button"
             onClick={resetSandbox}

@@ -11,7 +11,7 @@ import type { Dataset } from "@/types/site";
  * changes something. Nothing is ever sent to a server. Clearing the key (via
  * "Reset demo") returns the site to the seeded dataset.
  */
-export const SANDBOX_KEY = "tallgrass-demo-sandbox";
+export const SANDBOX_KEY = "wolf-project-demo-sandbox";
 const SCHEMA_VERSION = 1;
 
 interface Stored {

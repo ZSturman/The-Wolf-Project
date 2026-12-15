@@ -128,7 +128,7 @@ export function FamilyPortal({ caseSlug }: { caseSlug: string }) {
           <div className="mt-4">
             <Progress raised={model.caseEntry.raisedUsd} goal={model.caseEntry.goalUsd} />
           </div>
-          <Link href={`/cases/${model.caseEntry.slug}`} className="mt-4 inline-block text-sm font-semibold text-pine underline underline-offset-4">
+          <Link href={`/cases/${model.caseEntry.slug}`} className="mt-4 inline-block text-sm font-semibold text-brand underline underline-offset-4">
             View public case page
           </Link>
         </aside>

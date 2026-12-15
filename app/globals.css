@@ -1,22 +1,27 @@
 @import "tailwindcss";
 
 /*
- * Tallgrass Lifeline design tokens (fictional brand).
+ * The Wolf Project design tokens.
  * Text colours meet WCAG AA (4.5:1) on paper and white surfaces.
  */
 @theme inline {
-  --color-paper: #f7f4ee;
+  --color-paper: #f5f3f0;
   --color-surface: #ffffff;
-  --color-ink: #1b2420;
-  --color-ink-soft: #4f5b55;
-  --color-ink-faint: #59625d;
-  --color-line: #e3ded4;
-  --color-pine: #1f5a43;
-  --color-pine-deep: #143d2d;
-  --color-pine-soft: #e2ece5;
-  --color-clay: #a9481f;
-  --color-clay-deep: #86391a;
-  --color-clay-soft: #f7e6dc;
+  --color-ink: #111111;
+  --color-ink-soft: #4d4d4d;
+  --color-ink-faint: #5c5c5c;
+  --color-line: #e2ded8;
+  /* The Wolf Project garnet: primary actions and emphasis (AA on white and paper). */
+  --color-brand: #8a1c2b;
+  --color-brand-deep: #6e1622;
+  --color-brand-soft: #f4dfe2;
+  /* Warm ember for eyebrows and small labels. */
+  --color-accent: #b14a36;
+  --color-accent-deep: #6b4433;
+  --color-accent-soft: #f6e6df;
+  /* Positive outcomes (funded / recovered). */
+  --color-good: #2d6a4f;
+  --color-good-soft: #e1eee6;
   --color-sky-soft: #e3ecf3;
   --color-notice: #f6c945;
 
@@ -26,7 +31,7 @@
   --color-series-3: #00b894;
 
   --font-sans: "Manrope Variable", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
+  --font-display: "Manrope Variable", "Avenir Next", "Segoe UI", system-ui, sans-serif;
 }
 
 html {
@@ -47,11 +52,11 @@ body {
 }
 
 ::selection {
-  background: rgba(31, 90, 67, 0.18);
+  background: rgba(138, 28, 43, 0.16);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-pine);
+  outline: 3px solid var(--color-brand);
   outline-offset: 2px;
 }
 
@@ -88,13 +93,13 @@ body {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-clay-deep);
+  color: var(--color-accent-deep);
 }
 
 .display {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -110,8 +115,8 @@ body {
 }
 .prose-body h2 {
   font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 800;
   color: var(--color-ink);
   margin-top: 2.25rem;
   line-height: 1.25;
@@ -134,7 +139,7 @@ body {
   margin-top: 0.35rem;
 }
 .prose-body a {
-  color: var(--color-pine);
+  color: var(--color-brand);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -151,7 +156,7 @@ body {
 }
 .prose-body code {
   font-size: 0.9em;
-  background: var(--color-pine-soft);
+  background: var(--color-brand-soft);
   padding: 0.1rem 0.35rem;
   border-radius: 0.35rem;
 }

@@ -46,7 +46,7 @@ export function TransparencyDashboard({ model: serverModel, clinics }: { model: 
                     <span className="font-semibold tabular-nums text-ink">{count}</span>
                   </div>
                   <div className="mt-1 h-2 rounded-full bg-line" aria-hidden="true">
-                    <div className="h-2 rounded-full bg-pine" style={{ width: `${(count / total) * 100}%` }} />
+                    <div className="h-2 rounded-full bg-brand" style={{ width: `${(count / total) * 100}%` }} />
                   </div>
                 </li>
               );
@@ -68,7 +68,7 @@ export function TransparencyDashboard({ model: serverModel, clinics }: { model: 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card min-w-0 p-5 sm:p-6" aria-labelledby="payments-h">
           <h2 id="payments-h" className="font-semibold text-ink">Clinic payments</h2>
-          <div className="mt-4 overflow-x-auto">
+          <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Clinic payments (scrollable)">
             <table className="w-full min-w-[28rem] text-left text-sm">
               <thead className="text-xs uppercase tracking-wider text-ink-faint">
                 <tr>
@@ -83,7 +83,7 @@ export function TransparencyDashboard({ model: serverModel, clinics }: { model: 
                   <tr key={d.id} className="border-t border-line">
                     <td className="py-2.5 whitespace-nowrap text-ink-soft">{formatDate(d.date, "short")}</td>
                     <td className="py-2.5">
-                      <Link href={`/cases/${d.caseSlug}`} className="font-medium text-pine hover:underline">
+                      <Link href={`/cases/${d.caseSlug}`} className="font-medium text-brand hover:underline">
                         {model.caseNames[d.caseSlug] ?? d.caseSlug}
                       </Link>
                     </td>

@@ -22,9 +22,9 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>Tallgrass Lifeline journal (fictional demo)</title>
+    <title>The Wolf Project — stories</title>
     <link>${site}</link>
-    <description>Demonstration content from an unofficial portfolio project.</description>
+    <description>Stories, case updates and emergency-care guidance from The Wolf Project platform.</description>
 ${items}
   </channel>
 </rss>`;

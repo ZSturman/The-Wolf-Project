@@ -51,7 +51,7 @@ Sugar-free gum (xylitol), grapes, some medications and rodent bait can all cause
 
 [Follow Juniper's case](/cases/juniper) to see the funding progress and treatment timeline.
 
-> Juniper is a fictional dog created for this demonstration.`,
+> Juniper is a sample case created to demonstrate the platform.`,
   },
   {
     slug: "how-a-deposit-decides-a-night",
@@ -91,15 +91,15 @@ If a dog becomes weak, wobbly or confused in the heat, cool them with tepid (not
   },
   {
     slug: "building-a-sandboxed-demo",
-    title: "Behind the build: a demo that can't collect anything",
+    title: "Behind the build: a demonstration that can't collect anything",
     excerpt:
-      "Why every form on this site writes only to your own browser, and how the server enforces it.",
+      "Why every form in the demonstration writes only to your own browser, and how the server enforces it.",
     category: "behind-the-build",
     author: "Project developer",
     publishedAt: "2026-12-10",
     featured: true,
     readingMinutes: 6,
-    body: `This site is a portfolio demonstration of a fundraising and case-intake platform. It has working forms, an admin panel and a family portal — and none of them can store or send anything.
+    body: `This deployment is the demonstration build of The Wolf Project's case-funding platform. It has working forms, an admin panel and a family portal — and in demonstration mode none of them can store or send anything.
 
 ## Two layers of protection
 
@@ -108,7 +108,7 @@ If a dog becomes weak, wobbly or confused in the heat, cool them with tepid (not
 
 ## Why not just a mock API?
 
-A mock API still receives whatever a visitor types. Keeping the sandbox in the browser means the server never sees it at all.
+A mock API still receives whatever a visitor types. Keeping the sandbox in the browser means the server never sees it at all. In production mode, the same validation and business rules run on the server against Firestore instead.
 
 [Open the demo admin](/admin) to see the review queue.`,
   },
@@ -122,7 +122,7 @@ A mock API still receives whatever a visitor types. Keeping the sandbox in the b
     publishedAt: "2026-12-08",
     featured: false,
     readingMinutes: 4,
-    body: `The demonstration dataset contains ten fictional cases, five fictional clinics, eight synthetic applications and several hundred simulated donations.
+    body: `The demonstration dataset contains ten sample cases, five sample clinics, eight synthetic applications and several hundred simulated donations. None of it describes real animals, people or money.
 
 Donations are produced by a small seeded generator (mulberry32). Each case's raised amount is the exact sum of its generated donations, which an automated test verifies, along with referential integrity between cases, clinics and disbursements.
 
@@ -142,7 +142,7 @@ The same dataset can be written to a local Firestore emulator with \`npm run see
 
 [Read Moss's memorial](/cases/moss).
 
-> Moss is a fictional dog created for this demonstration.`,
+> Moss is a sample case created to demonstrate the platform.`,
   },
   {
     slug: "what-partner-clinics-see",
@@ -156,6 +156,6 @@ The same dataset can be written to a local Firestore emulator with \`npm run see
     readingMinutes: 3,
     body: `Partner clinics refer families with a treatment estimate. The case coordinator verifies the estimate with the clinic, the family completes an application, and once approved the clinic receives a payment commitment — usually within the same shift.
 
-All partner clinics named on this site are fictional.`,
+Partner clinics shown in the demonstration are samples, not real partners.`,
   },
 ];

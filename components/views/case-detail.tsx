@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { DogPortrait } from "@/components/dog-portrait";
+import { SampleBadge, SampleNotice } from "@/components/sample-badge";
 import { MarkdocContent } from "@/components/markdoc";
 import { ButtonLink, CaseStatusBadge, EmptyState, Progress } from "@/components/ui";
 import { formatDate, usd } from "@/lib/domain/metrics";
@@ -57,8 +58,9 @@ export function CaseDetail({ slug, entry: serverEntry, clinics, disbursements: s
             </nav>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <CaseStatusBadge status={entry.status} />
+              <SampleBadge label="Sample case" />
               {entry.urgencyLabel && canGive ? (
-                <span className="rounded-full border border-clay/30 px-2.5 py-1 text-xs font-bold text-clay-deep">
+                <span className="rounded-full border border-accent/30 px-2.5 py-1 text-xs font-bold text-accent-deep">
                   {entry.urgencyLabel}
                 </span>
               ) : null}
@@ -91,10 +93,10 @@ export function CaseDetail({ slug, entry: serverEntry, clinics, disbursements: s
 
           <h2 className="display mt-12 text-3xl text-ink">Treatment updates</h2>
           {updates.length ? (
-            <ol className="mt-6 space-y-6 border-l-2 border-pine-soft pl-6">
+            <ol className="mt-6 space-y-6 border-l-2 border-brand-soft pl-6">
               {updates.map((u, i) => (
                 <li key={`${u.date}-${i}`} className="relative">
-                  <span aria-hidden="true" className="absolute -left-[1.95rem] top-1.5 h-3 w-3 rounded-full border-2 border-surface bg-pine" />
+                  <span aria-hidden="true" className="absolute -left-[1.95rem] top-1.5 h-3 w-3 rounded-full border-2 border-surface bg-brand" />
                   <p className="text-xs font-bold uppercase tracking-wider text-ink-faint">{formatDate(u.date)}</p>
                   <h3 className="mt-1 font-semibold text-ink">{u.title}</h3>
                   <p className="mt-1 text-ink-soft">{u.body}</p>
@@ -130,11 +132,11 @@ export function CaseDetail({ slug, entry: serverEntry, clinics, disbursements: s
             ) : (
               <p className="mt-2 text-sm text-ink-soft">No payments yet — funds are released once the goal is met or treatment begins.</p>
             )}
-            <Link href="/transparency" className="mt-4 inline-block text-sm font-semibold text-pine underline underline-offset-4">
+            <Link href="/transparency" className="mt-4 inline-block text-sm font-semibold text-brand underline underline-offset-4">
               All payments
             </Link>
           </section>
-          <p className="text-xs text-ink-faint">Fictional case. Illustration is original artwork.</p>
+          <SampleNotice>This is a sample case for the platform demonstration. The dog, family, clinic and figures are invented; the illustration is placeholder artwork.</SampleNotice>
         </aside>
       </div>
     </article>

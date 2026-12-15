@@ -29,7 +29,7 @@ export default function AdminCasesPage() {
       {cases.length === 0 ? (
         <EmptyState title="No cases yet" action={<ButtonLink href="/admin/cases/new">Create the first case</ButtonLink>} />
       ) : (
-        <div className="card overflow-x-auto">
+        <div className="card overflow-x-auto" tabIndex={0} role="region" aria-label="Cases table (scrollable)">
           <table className="w-full min-w-[40rem] text-left text-sm">
             <thead className="border-b border-line text-xs uppercase tracking-wider text-ink-faint">
               <tr>
@@ -44,7 +44,7 @@ export default function AdminCasesPage() {
               {cases.map((c) => (
                 <tr key={c.slug} className="border-b border-line last:border-0">
                   <td className="px-4 py-3">
-                    <Link href={`/admin/cases/${c.slug}`} className="font-semibold text-ink hover:text-pine">{c.name}</Link>
+                    <Link href={`/admin/cases/${c.slug}`} className="font-semibold text-ink hover:text-brand">{c.name}</Link>
                     <span className="block text-xs text-ink-faint">{c.condition}{c.featured ? " · Featured" : ""}</span>
                   </td>
                   <td className="px-4 py-3"><CaseStatusBadge status={c.status} /></td>
@@ -52,8 +52,8 @@ export default function AdminCasesPage() {
                   <td className="px-4 py-3 text-right tabular-nums">{usd(c.goalUsd)}</td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-3">
-                      <Link href={`/cases/${c.slug}`} className="text-pine underline-offset-4 hover:underline">View<span className="sr-only"> {c.name}</span></Link>
-                      <Link href={`/admin/cases/${c.slug}`} className="text-pine underline-offset-4 hover:underline">Edit<span className="sr-only"> {c.name}</span></Link>
+                      <Link href={`/cases/${c.slug}`} className="text-brand underline-offset-4 hover:underline">View<span className="sr-only"> {c.name}</span></Link>
+                      <Link href={`/admin/cases/${c.slug}`} className="text-brand underline-offset-4 hover:underline">Edit<span className="sr-only"> {c.name}</span></Link>
                       <button type="button" onClick={() => setPending(c.slug)} className="text-red-700 underline-offset-4 hover:underline">
                         Delete<span className="sr-only"> {c.name}</span>
                       </button>

@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 export const inputCls = (invalid?: boolean) =>
   cn(
     "w-full rounded-xl border bg-surface px-3.5 py-2.5 text-[0.95rem] text-ink outline-none transition-colors placeholder:text-ink-faint",
-    "focus:border-pine focus:ring-2 focus:ring-pine/20",
+    "focus:border-brand focus:ring-2 focus:ring-brand/20",
     invalid ? "border-red-600" : "border-line",
   );
 
@@ -52,7 +52,7 @@ export function Field({
     <div className={className}>
       <label htmlFor={id} className="block text-sm font-semibold text-ink">
         {label}
-        {required ? <span className="text-clay-deep"> *</span> : <span className="font-normal text-ink-faint"> (optional)</span>}
+        {required ? <span className="text-accent-deep"> *</span> : <span className="font-normal text-ink-faint"> (optional)</span>}
       </label>
       {hint ? (
         <p id={hintId} className="mt-0.5 text-xs text-ink-faint">
@@ -93,11 +93,11 @@ export function Checkbox({
           onChange={(e) => onChange(e.target.checked)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-err` : undefined}
-          className="mt-1 h-5 w-5 shrink-0 accent-pine"
+          className="mt-1 h-5 w-5 shrink-0 accent-brand"
         />
         <label htmlFor={id} className="text-sm leading-relaxed text-ink-soft">
           {label}
-          {required ? <span className="text-clay-deep"> *</span> : null}
+          {required ? <span className="text-accent-deep"> *</span> : null}
         </label>
       </div>
       {error ? (

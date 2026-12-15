@@ -58,7 +58,7 @@ function Editor({ initial }: { initial: SiteSettings }) {
       <section className="card space-y-5 p-5 sm:p-6" aria-labelledby="alloc-h">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="alloc-h" className="font-semibold text-ink">Fund allocation</h2>
-          <p className={total === 100 ? "text-sm text-pine-deep" : "text-sm font-semibold text-red-700"} aria-live="polite">
+          <p className={total === 100 ? "text-sm text-brand-deep" : "text-sm font-semibold text-red-700"} aria-live="polite">
             Total: {total}%{total === 100 ? " ✓" : " — must equal 100%"}
           </p>
         </div>

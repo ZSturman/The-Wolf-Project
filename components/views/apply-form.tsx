@@ -159,7 +159,7 @@ export function ApplyForm({
           Application received for {done.dogName}
         </h2>
         <p className="mt-3 text-ink-soft">
-          Reference <code className="rounded bg-pine-soft px-1.5 py-0.5 text-sm">{done.id}</code>. In a real
+          Reference <code className="rounded bg-brand-soft px-1.5 py-0.5 text-sm">{done.id}</code>. In a real
           deployment a coordinator would now call the clinic. Here, the application exists only in this
           browser — nothing was sent to any server.
         </p>
@@ -188,7 +188,7 @@ export function ApplyForm({
             <li
               key={s}
               aria-current={i === step ? "step" : undefined}
-              className={i === step ? "rounded-full bg-pine px-3 py-1 text-white" : i < step ? "rounded-full bg-pine-soft px-3 py-1 text-pine-deep" : "rounded-full bg-line px-3 py-1 text-ink-soft"}
+              className={i === step ? "rounded-full bg-brand px-3 py-1 text-white" : i < step ? "rounded-full bg-brand-soft px-3 py-1 text-brand-deep" : "rounded-full bg-line px-3 py-1 text-ink-soft"}
             >
               {i + 1}. {s}
             </li>
@@ -293,7 +293,7 @@ export function ApplyForm({
       <div className="mt-8 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-ink-faint">
           {mode === "demo" ? (
-            <>Demo only: saved in this browser, never sent. <Link href="/about#demo" className="underline">Why?</Link></>
+            <>Demo only: saved in this browser, never sent. <Link href="/about#platform" className="underline">Why?</Link></>
           ) : (
             "Connected mode: submits to the configured local backend."
           )}

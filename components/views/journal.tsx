@@ -47,7 +47,7 @@ export function JournalIndex({ posts: serverPosts }: { posts: PostSummary[] }) {
             <div>
               <p className="eyebrow">{POST_CATEGORIES[lead.category]}</p>
               <h2 className="display mt-2 text-3xl text-ink sm:text-4xl">
-                <Link href={`/blog/${lead.slug}`} className="hover:text-pine">{lead.title}</Link>
+                <Link href={`/blog/${lead.slug}`} className="hover:text-brand">{lead.title}</Link>
               </h2>
             </div>
             <div>
@@ -60,9 +60,9 @@ export function JournalIndex({ posts: serverPosts }: { posts: PostSummary[] }) {
           <ul className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {rest.map((p) => (
               <li key={p.slug} className="card flex flex-col p-6">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-clay-deep">{POST_CATEGORIES[p.category]}</p>
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-accent-deep">{POST_CATEGORIES[p.category]}</p>
                 <h3 className="display mt-2 text-xl text-ink">
-                  <Link href={`/blog/${p.slug}`} className="hover:text-pine">{p.title}</Link>
+                  <Link href={`/blog/${p.slug}`} className="hover:text-brand">{p.title}</Link>
                 </h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">{p.excerpt}</p>
                 <p className="mt-4 text-xs text-ink-faint">
@@ -91,7 +91,7 @@ export function PostView({ slug, post: serverPost }: { slug: string; post: Post 
   return (
     <article className="shell max-w-3xl py-12 sm:py-16">
       <nav aria-label="Breadcrumb" className="text-sm text-ink-soft">
-        <Link href="/blog" className="hover:text-ink">Journal</Link> <span aria-hidden="true">/</span>{" "}
+        <Link href="/blog" className="hover:text-ink">Stories</Link> <span aria-hidden="true">/</span>{" "}
         <span>{POST_CATEGORIES[post.category]}</span>
       </nav>
       <h1 className="display mt-4 text-4xl text-ink sm:text-5xl">{post.title}</h1>

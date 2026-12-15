@@ -16,7 +16,7 @@ export default async function PortalPage({ params }: { params: Promise<{ caseSlu
       <PageHeader
         eyebrow="Family portal"
         title="Post updates for your supporters"
-        intro="Families receive a private link when their application is approved. This sample portal belongs to a fictional family."
+        intro="Families receive a private link when their application is approved. In the demonstration, the sample portal belongs to an invented family."
       />
       <div className="shell py-10 sm:py-12">
         <Suspense fallback={<p className="text-ink-soft">Loading…</p>}>

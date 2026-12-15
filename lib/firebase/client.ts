@@ -19,7 +19,7 @@ export function getClientAuth(): Promise<Auth> {
       : initializeApp({
           apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "demo-key",
           authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-          projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "demo-tallgrass",
+          projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "demo-wolf-project",
         });
     const auth = authMod.getAuth(app);
     const emulator = process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST;
