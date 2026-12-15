@@ -97,3 +97,6 @@ ui-debug.log
 # macOS Finder metadata
 Icon?
 ._*
+
+# Private local-only workspace documentation (personal paths, private links)
+/docs/private/

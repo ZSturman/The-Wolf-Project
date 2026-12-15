@@ -66,3 +66,21 @@ have reached Vercel runtime logs (short retention, not accessible from this sess
 See docs/SECURITY_REVIEW.md "Owner actions recommended": disable Firebase self-signup or delete the
 old project, remove/rotate unused Vercel credentials, decide on history rewrite, repo/alias rename,
 choose a licence. Local `main` still holds unpublished audit-doc commits (not pushed by design).
+
+## Restoration as The Wolf Project (2026-12-14, second pass)
+
+Owner clarified they are affiliated with The Wolf Project and the platform is built for it.
+
+- Restored name, logo, palette, mission, Wolf's story and photos (`data/organisation.ts`, `public/`).
+  Left out: AI-generated condition diagrams (misspelled anatomy labels), merch photos, and a photo of a
+  different dog with identifiable people whose provenance is unclear.
+- Sample data kept for demonstration mode and labelled ("Sample" badges, notices, banner).
+- Added explicit site modes (demo / development / production) and production gates
+  (`INTAKE_ENABLED`, `NEXT_PUBLIC_DONATION_URL`), production defaults, `scripts/grant-admin.ts`.
+- Vercel: removed FIREBASE_PRIVATE_KEY, FIREBASE_CLIENT_EMAIL, CLOUDINARY_API_KEY,
+  CLOUDINARY_API_SECRET, KIT_API_KEY, KIT_FORM_ID from all environments. Public config left.
+- Repo: local `main` reset to `origin/main`; unpublished audit docs preserved on local branch
+  `private/workspace-audit-docs` and in git-ignored `docs/private/`; pre-push hook blocks private
+  branches and personal paths.
+- MIT LICENSE for code; NOTICE.md excludes organisation assets.
+- Tests: unit 41, integration 5, e2e 170 — all passing locally.
