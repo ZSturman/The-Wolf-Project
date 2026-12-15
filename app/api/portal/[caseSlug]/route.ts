@@ -1,88 +1,54 @@
-import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
-import {
-  appendFamilyUpdate,
-  getApplicationByCaseSlug,
-} from "@/lib/db/applications";
-import type { ApplicationAttachment, FamilyUpdate } from "@/types/site";
+import { error, json, rateLimited, readJson, serverClock } from "@/lib/api/http";
+import { isConnectedMode } from "@/lib/data/mode";
+import { getRepository } from "@/lib/data/repository";
+import { addFamilyUpdate } from "@/lib/domain/actions";
+import type { Application, Dataset } from "@/types/site";
 
 export const runtime = "nodejs";
 
-function tokensMatch(a: string, b: string): boolean {
-  if (!a || !b || a.length !== b.length) return false;
-  return timingSafeEqual(Buffer.from(a), Buffer.from(b));
+type Ctx = { params: Promise<{ caseSlug: string }> };
+
+function tokensMatch(a: string, b: string) {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && x.length > 0 && timingSafeEqual(x, y);
 }
 
-function s(v: unknown, max: number): string {
-  if (typeof v !== "string") return "";
-  return v.slice(0, max).trim();
+function findApproved(ds: Dataset, slug: string, token: string): Application | null {
+  const app = ds.applications.find((a) => a.caseSlug === slug);
+  if (!app?.portalToken || app.status !== "approved" || !tokensMatch(app.portalToken, token)) return null;
+  return app;
 }
 
-function sanitizeAttachments(value: unknown): ApplicationAttachment[] {
-  if (!Array.isArray(value)) return [];
-  return value
-    .filter((a): a is Record<string, unknown> => typeof a === "object" && a !== null)
-    .slice(0, 10)
-    .map((a) => ({
-      url: s(a.url, 2000),
-      filename: s(a.filename, 256),
-      contentType: s(a.contentType, 128),
-    }))
-    .filter((a) => a.url.startsWith("https://"));
-}
-
-export async function POST(
-  request: Request,
-  ctx: { params: Promise<{ caseSlug: string }> },
-) {
+export async function GET(request: Request, ctx: Ctx) {
+  if (!isConnectedMode()) return error("Not available in demo mode", 404);
+  if (rateLimited(request, "portal-get", 30)) return error("Too many requests", 429);
   const { caseSlug } = await ctx.params;
+  const token = new URL(request.url).searchParams.get("token") ?? "";
+  const ds = await (await getRepository()).loadPrivate();
+  const app = findApproved(ds, caseSlug, token);
+  if (!app) return error("Unauthorized", 401);
+  // Return only what the family needs — never contact details.
+  return json({
+    dogName: app.dogName,
+    updates: app.familyUpdates,
+    caseEntry: ds.cases.find((c) => c.slug === caseSlug) ?? null,
+  });
+}
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-  }
-  if (!body || typeof body !== "object") {
-    return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
-  }
-  const b = body as Record<string, unknown>;
-  const token = s(b.token, 200);
-  if (!token) {
-    return NextResponse.json({ error: "Missing token" }, { status: 401 });
-  }
-
-  const app = await getApplicationByCaseSlug(caseSlug);
-  if (!app || !app.portalToken || !tokensMatch(app.portalToken, token)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  if (app.status !== "approved") {
-    return NextResponse.json(
-      { error: "Portal is not active for this case" },
-      { status: 403 },
-    );
-  }
-
-  const note = s(b.note, 8000);
-  const attachments = sanitizeAttachments(b.attachments);
-  if (!note && attachments.length === 0) {
-    return NextResponse.json(
-      { error: "Add a note or upload at least one file." },
-      { status: 400 },
-    );
-  }
-
-  const update: FamilyUpdate = {
-    postedAt: new Date().toISOString(),
-    note,
-    attachments,
-  };
-
-  try {
-    await appendFamilyUpdate(app.id, update);
-    return NextResponse.json({ ok: true });
-  } catch (error) {
-    console.error("Family update failed:", error);
-    return NextResponse.json({ error: "Update failed" }, { status: 500 });
-  }
+export async function POST(request: Request, ctx: Ctx) {
+  if (!isConnectedMode()) return error("Submissions are disabled in this demonstration.", 403);
+  if (rateLimited(request, "portal-post", 10)) return error("Too many requests", 429);
+  const { caseSlug } = await ctx.params;
+  const body = (await readJson(request)) as { token?: unknown; note?: unknown } | null;
+  if (!body) return error("Invalid JSON body", 400);
+  const token = typeof body.token === "string" ? body.token : "";
+  const repo = await getRepository();
+  const ds = await repo.loadPrivate();
+  if (!findApproved(ds, caseSlug, token)) return error("Unauthorized", 401);
+  const result = addFamilyUpdate(ds, caseSlug, token, { note: body.note }, serverClock);
+  if (!result.ok) return json({ errors: result.errors }, 422);
+  await repo.saveApplication(result.value);
+  return json({ ok: true });
 }

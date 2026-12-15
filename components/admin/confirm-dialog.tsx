@@ -1,42 +1,48 @@
 "use client";
 
-interface ConfirmDialogProps {
-  open: boolean;
-  title: string;
-  message: string;
-  onConfirm: () => void;
-  onCancel: () => void;
-}
+import { useEffect, useRef } from "react";
+import { Button } from "@/components/ui";
 
+/** Accessible confirmation dialog built on the native <dialog> element. */
 export function ConfirmDialog({
   open,
   title,
   message,
+  confirmLabel = "Delete",
   onConfirm,
   onCancel,
-}: ConfirmDialogProps) {
-  if (!open) return null;
+}: {
+  open: boolean;
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
-        <h2 className="text-lg font-bold text-ink">{title}</h2>
-        <p className="mt-2 text-sm text-ink-soft">{message}</p>
-        <div className="mt-6 flex justify-end gap-3">
-          <button
-            onClick={onCancel}
-            className="rounded-lg border border-ink/15 px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-ink/5"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={onConfirm}
-            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-700"
-          >
-            Delete
-          </button>
-        </div>
+    <dialog
+      ref={ref}
+      onCancel={(e) => {
+        e.preventDefault();
+        onCancel();
+      }}
+      aria-labelledby="confirm-title"
+      className="m-auto w-[calc(100vw-2rem)] max-w-[26rem] rounded-2xl border border-line bg-surface p-6 shadow-2xl backdrop:bg-black/40"
+    >
+      <h2 id="confirm-title" className="text-lg font-bold text-ink">{title}</h2>
+      <p className="mt-2 text-sm text-ink-soft">{message}</p>
+      <div className="mt-6 flex justify-end gap-3">
+        <Button variant="secondary" onClick={onCancel} autoFocus>Cancel</Button>
+        <Button variant="danger" onClick={onConfirm}>{confirmLabel}</Button>
       </div>
-    </div>
+    </dialog>
   );
 }

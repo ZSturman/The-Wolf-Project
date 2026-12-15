@@ -1,213 +1,171 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useAuth } from "@/lib/auth/auth-context";
-import type { Application, ApplicationStatus } from "@/types/site";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { AdminPageHeader, Loading } from "@/components/admin/admin-shell";
+import { ErrorSummary, Field } from "@/components/form";
+import { ApplicationStatusBadge, Button, ButtonLink, EmptyState, Notice, SyntheticTag } from "@/components/ui";
+import { useAdmin } from "@/lib/admin/admin-data";
+import { cn } from "@/lib/cn";
+import { formatDate, usd } from "@/lib/domain/metrics";
+import { APPLICATION_STATUSES, type Application, type ApplicationStatus } from "@/types/site";
 
-const STATUS_LABEL: Record<ApplicationStatus, string> = {
-  submitted: "Submitted",
-  reviewing: "Reviewing",
-  approved: "Approved",
-  declined: "Declined",
+const URGENCY: Record<Application["urgency"], string> = {
+  immediate: "Treatment needed now",
+  "within-24h": "Within 24 hours",
+  "within-week": "Within a week",
+  uncertain: "Not sure",
 };
 
-const STATUS_TONE: Record<ApplicationStatus, string> = {
-  submitted: "bg-amber-100 text-amber-800",
-  reviewing: "bg-sky-100 text-sky-800",
-  approved: "bg-emerald-100 text-emerald-800",
-  declined: "bg-zinc-200 text-zinc-700",
-};
+function Detail({ app }: { app: Application }) {
+  const { run } = useAdmin();
+  const [notes, setNotes] = useState(app.adminNotes ?? "");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saved, setSaved] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
-export default function AdminApplicationsPage() {
-  const { getIdToken } = useAuth();
-  const [apps, setApps] = useState<Application[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const token = await getIdToken();
-      const res = await fetch("/api/applications", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) {
-        setError(`Failed to load (${res.status})`);
-        setApps([]);
-      } else {
-        const data = (await res.json()) as Application[];
-        setApps(data);
-      }
-    } catch {
-      setError("Network error");
-    } finally {
-      setLoading(false);
-    }
-  }, [getIdToken]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    load();
-  }, [load]);
-
-  async function setStatus(app: Application, status: ApplicationStatus) {
-    setBusyId(app.id);
-    try {
-      const token = await getIdToken();
-      const res = await fetch(`/api/applications/${app.id}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ status }),
-      });
-      if (!res.ok) {
-        const json = (await res.json().catch(() => ({}))) as { error?: string };
-        alert(json.error ?? "Update failed");
-      } else {
-        await load();
-      }
-    } finally {
-      setBusyId(null);
-    }
+  async function update(status: ApplicationStatus) {
+    setBusy(true);
+    const r = await run({ type: "reviewApplication", id: app.id, status, adminNotes: notes });
+    setBusy(false);
+    if (!r.ok) return setErrors(r.errors);
+    setErrors({});
+    setSaved(status === "approved" ? "Approved. A draft case and a private family portal link were created." : `Marked as ${status}.`);
   }
 
+  const portalHref = app.caseSlug && app.portalToken ? `/portal/${app.caseSlug}?token=${app.portalToken}` : null;
+
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-ink">Applications</h1>
-      <p className="mt-1 text-sm text-ink-soft">
-        Review submitted cases. Approving generates a portal token and case slug.
-      </p>
+    <article className="card p-5 sm:p-6" aria-labelledby="app-title">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-xs text-ink-faint">{app.id} · submitted {formatDate(app.submittedAt)}</p>
+          <h2 id="app-title" className="display mt-1 text-2xl text-ink">{app.dogName}</h2>
+          <p className="text-sm text-ink-soft">{[app.dogBreed, app.dogAge].filter(Boolean).join(" · ")}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <SyntheticTag />
+          <ApplicationStatusBadge status={app.status} />
+        </div>
+      </div>
 
-      {loading && <p className="mt-6 text-sm text-ink-soft">Loading…</p>}
-      {error && <p className="mt-6 text-sm text-red-600">{error}</p>}
+      <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+        <div><dt className="text-ink-faint">Contact</dt><dd className="font-medium text-ink">{app.contactName}</dd><dd className="text-ink-soft">{app.contactEmail}{app.contactPhone ? ` · ${app.contactPhone}` : ""}</dd></div>
+        <div><dt className="text-ink-faint">Urgency</dt><dd className="font-medium text-ink">{URGENCY[app.urgency]}</dd></div>
+        <div><dt className="text-ink-faint">Clinic</dt><dd className="font-medium text-ink">{app.clinicName || "Not specified"}</dd></div>
+        <div><dt className="text-ink-faint">Estimate</dt><dd className="font-medium text-ink">{app.estimateUsd != null ? usd(app.estimateUsd) : "Not provided"}</dd></div>
+        <div className="sm:col-span-2"><dt className="text-ink-faint">Situation</dt><dd className="mt-1 whitespace-pre-line leading-relaxed text-ink">{app.situation}</dd></div>
+        <div><dt className="text-ink-faint">Consent</dt><dd className="text-ink">Transparency ✓ · Story sharing {app.agreedContentRights ? "✓" : "✗"}</dd></div>
+      </dl>
 
-      {!loading && apps.length === 0 && !error && (
-        <p className="mt-6 text-sm text-ink-soft">No applications yet.</p>
-      )}
+      {app.familyUpdates.length ? (
+        <section className="mt-5 rounded-2xl bg-paper p-4" aria-label="Family updates">
+          <h3 className="text-sm font-semibold text-ink">Family updates ({app.familyUpdates.length})</h3>
+          <ul className="mt-2 space-y-2 text-sm">
+            {app.familyUpdates.map((u, i) => (
+              <li key={i}><span className="text-ink-faint">{formatDate(u.postedAt, "short")}:</span> <span className="text-ink">{u.note}</span></li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
-      <ul className="mt-6 space-y-3">
-        {apps.map((app) => {
-          const isOpen = expandedId === app.id;
-          return (
-            <li
-              key={app.id}
-              className="rounded-xl border border-ink/8 bg-white p-5 shadow-sm"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-lg font-semibold text-ink">
-                    {app.dogName}{" "}
-                    <span className="text-sm font-normal text-ink-soft">
-                      · {app.contactName}
-                    </span>
-                  </p>
-                  <p className="text-xs text-ink-soft">
-                    {new Date(app.submittedAt).toLocaleString()} · {app.urgency}
-                    {app.estimateUsd ? ` · est. $${app.estimateUsd}` : ""}
-                  </p>
-                </div>
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${STATUS_TONE[app.status]}`}
-                >
-                  {STATUS_LABEL[app.status]}
-                </span>
-              </div>
-
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  onClick={() => setExpandedId(isOpen ? null : app.id)}
-                  className="rounded-md border border-ink/15 bg-white px-3 py-1.5 text-xs font-semibold text-ink"
-                >
-                  {isOpen ? "Hide details" : "View details"}
-                </button>
-                {(["reviewing", "approved", "declined"] as ApplicationStatus[]).map(
-                  (s) => (
-                    <button
-                      key={s}
-                      onClick={() => setStatus(app, s)}
-                      disabled={busyId === app.id || app.status === s}
-                      className="rounded-md bg-forest px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
-                    >
-                      Mark {STATUS_LABEL[s]}
-                    </button>
-                  ),
-                )}
-              </div>
-
-              {isOpen && (
-                <div className="mt-4 grid gap-4 border-t border-ink/8 pt-4 text-sm text-ink md:grid-cols-2">
-                  <Detail label="Email" value={app.contactEmail} />
-                  <Detail label="Phone" value={app.contactPhone} />
-                  <Detail label="ZIP" value={app.contactZip} />
-                  <Detail
-                    label="Dog"
-                    value={[app.dogBreed, app.dogAge].filter(Boolean).join(" · ")}
-                  />
-                  <Detail label="Hospital" value={app.hospitalName} />
-                  <Detail label="Vet contact" value={app.vetContact} />
-                  <div className="md:col-span-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-soft">
-                      Situation
-                    </p>
-                    <p className="mt-1 whitespace-pre-wrap">{app.situation}</p>
-                  </div>
-                  <Detail
-                    label="Content rights"
-                    value={app.agreedContentRights ? "Granted" : "Not granted"}
-                  />
-                  {app.attachments.length > 0 && (
-                    <div className="md:col-span-2">
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-soft">
-                        Attachments
-                      </p>
-                      <ul className="mt-1 space-y-1">
-                        {app.attachments.map((a) => (
-                          <li key={a.url}>
-                            <a
-                              href={a.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-forest underline"
-                            >
-                              {a.filename || a.url}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {app.portalToken && (
-                    <Detail
-                      label="Portal link"
-                      value={
-                        app.caseSlug
-                          ? `/portal/${app.caseSlug}?token=${app.portalToken}`
-                          : app.portalToken
-                      }
-                    />
-                  )}
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+      <div className="mt-5 space-y-4 border-t border-line pt-5">
+        <ErrorSummary errors={errors} />
+        {saved ? <Notice tone="success">{saved}</Notice> : null}
+        <Field label="Internal notes" hint="Visible to administrators only.">
+          <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+        </Field>
+        <div className="flex flex-wrap gap-2">
+          {app.status !== "approved" ? <Button disabled={busy} onClick={() => update("approved")}>Approve</Button> : null}
+          {app.status === "submitted" ? <Button variant="secondary" disabled={busy} onClick={() => update("reviewing")}>Start review</Button> : null}
+          {app.status !== "declined" && app.status !== "approved" ? <Button variant="secondary" disabled={busy} onClick={() => update("declined")}>Decline</Button> : null}
+          {app.status === "approved" || app.status === "declined" ? <Button variant="ghost" disabled={busy} onClick={() => update(app.status)}>Save notes</Button> : null}
+        </div>
+        {portalHref ? (
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href={portalHref} variant="secondary" className="min-h-9 py-1.5">Open family portal</ButtonLink>
+            <ButtonLink href={`/admin/cases/${app.caseSlug}`} variant="secondary" className="min-h-9 py-1.5">Edit case</ButtonLink>
+          </div>
+        ) : null}
+      </div>
+    </article>
   );
 }
 
-function Detail({ label, value }: { label: string; value: string }) {
+function ApplicationsInner() {
+  const { data } = useAdmin();
+  const params = useSearchParams();
+  const router = useRouter();
+  const [filter, setFilter] = useState<ApplicationStatus | "open" | "all">("open");
+  if (!data) return <Loading />;
+
+  const counts = {
+    open: data.applications.filter((a) => a.status === "submitted" || a.status === "reviewing").length,
+    all: data.applications.length,
+    ...Object.fromEntries(APPLICATION_STATUSES.map((s) => [s, data.applications.filter((a) => a.status === s).length])),
+  } as Record<string, number>;
+  const list = data.applications
+    .filter((a) => filter === "all" || (filter === "open" ? a.status === "submitted" || a.status === "reviewing" : a.status === filter))
+    .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
+  const selectedId = params.get("id") ?? list[0]?.id;
+  const selected = data.applications.find((a) => a.id === selectedId) ?? null;
+
   return (
-    <div>
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-soft">
-        {label}
+    <>
+      <AdminPageHeader title="Applications" intro="Review intake, record notes and approve cases. All records are synthetic." />
+      <div role="group" aria-label="Filter applications" className="mb-5 flex flex-wrap gap-2">
+        {(["open", ...APPLICATION_STATUSES, "all"] as const).map((f) => (
+          <button
+            key={f}
+            type="button"
+            aria-pressed={filter === f}
+            onClick={() => setFilter(f)}
+            className={cn("rounded-full border px-3 py-1.5 text-sm font-semibold capitalize", filter === f ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink-soft hover:text-ink")}
+          >
+            {f === "open" ? "Needs action" : f} <span className="opacity-70">{counts[f]}</span>
+          </button>
+        ))}
+      </div>
+
+      {list.length === 0 ? (
+        <EmptyState title="No applications here" action={<ButtonLink href="/apply" variant="secondary">Submit a test application</ButtonLink>}>
+          Try another filter, or submit one through the public form.
+        </EmptyState>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
+          <ul className="card h-fit divide-y divide-line overflow-hidden" aria-label="Application list">
+            {list.map((a) => (
+              <li key={a.id}>
+                <button
+                  type="button"
+                  onClick={() => router.replace(`/admin/applications?id=${a.id}`, { scroll: false })}
+                  aria-current={a.id === selected?.id ? "true" : undefined}
+                  className={cn("flex w-full items-center justify-between gap-3 px-4 py-3 text-left", a.id === selected?.id ? "bg-pine-soft/60" : "hover:bg-paper")}
+                >
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-ink">{a.dogName}</span>
+                    <span className="block truncate text-xs text-ink-faint">{a.contactName} · {formatDate(a.submittedAt, "short")}</span>
+                  </span>
+                  <ApplicationStatusBadge status={a.status} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          {selected ? <Detail key={selected.id} app={selected} /> : null}
+        </div>
+      )}
+      <p className="mt-6 text-xs text-ink-faint">
+        Applications submitted through <Link href="/apply" className="underline">the public form</Link> in demo mode exist only in this browser.
       </p>
-      <p className="mt-1 wrap-break-word">{value || <span className="text-ink-soft">—</span>}</p>
-    </div>
+    </>
+  );
+}
+
+export default function ApplicationsPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <ApplicationsInner />
+    </Suspense>
   );
 }

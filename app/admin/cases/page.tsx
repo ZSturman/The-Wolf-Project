@@ -1,115 +1,78 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useAuth } from "@/lib/auth/auth-context";
+import { useState } from "react";
+import { AdminPageHeader, Loading } from "@/components/admin/admin-shell";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
-import type { DogCase } from "@/types/site";
+import { ButtonLink, CaseStatusBadge, EmptyState, Notice } from "@/components/ui";
+import { useAdmin } from "@/lib/admin/admin-data";
+import { percent, sortCasesForDisplay, usd } from "@/lib/domain/metrics";
 
 export default function AdminCasesPage() {
-  const { getIdToken } = useAuth();
-  const [cases, setCases] = useState<DogCase[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [deleteSlug, setDeleteSlug] = useState<string | null>(null);
+  const { data, run } = useAdmin();
+  const [pending, setPending] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  if (!data) return <Loading />;
+  const cases = sortCasesForDisplay(data.cases);
 
-  async function load() {
-    setLoading(true);
-    const res = await fetch("/api/cases");
-    const data = await res.json();
-    setCases(Array.isArray(data) ? data : []);
-    setLoading(false);
-  }
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    load();
-  }, []);
-
-  async function handleDelete() {
-    if (!deleteSlug) return;
-    const token = await getIdToken();
-    await fetch(`/api/cases/${deleteSlug}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    setDeleteSlug(null);
-    load();
+  async function confirmDelete() {
+    if (!pending) return;
+    const r = await run({ type: "deleteCase", slug: pending });
+    setMessage(r.ok ? { tone: "success", text: "Case deleted." } : { tone: "error", text: Object.values(r.errors)[0] });
+    setPending(null);
   }
 
   return (
-    <div>
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-ink">Cases</h1>
-          <p className="mt-1 text-sm text-ink-soft">
-            {cases.length} case{cases.length !== 1 ? "s" : ""}
-          </p>
-        </div>
-        <Link
-          href="/admin/cases/new"
-          className="rounded-lg bg-forest px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-forest/90"
-        >
-          + New Case
-        </Link>
-      </div>
-
-      {loading ? (
-        <p className="mt-8 text-sm text-ink-soft">Loading…</p>
+    <>
+      <AdminPageHeader title="Cases" intro="Create, edit and retire fundraising cases." actions={<ButtonLink href="/admin/cases/new">New case</ButtonLink>} />
+      {message ? <Notice tone={message.tone} className="mb-4">{message.text}</Notice> : null}
+      {cases.length === 0 ? (
+        <EmptyState title="No cases yet" action={<ButtonLink href="/admin/cases/new">Create the first case</ButtonLink>} />
       ) : (
-        <div className="mt-6 space-y-2">
-          {cases.map((c) => (
-            <div
-              key={c.slug}
-              className="flex items-center justify-between rounded-lg border border-ink/8 bg-white px-4 py-3 shadow-sm"
-            >
-              <div className="flex items-center gap-3">
-                {c.heroImage && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={c.heroImage}
-                    alt={c.name}
-                    className="h-10 w-10 rounded-full object-cover"
-                  />
-                )}
-                <div>
-                  <Link
-                    href={`/admin/cases/${c.slug}`}
-                    className="font-medium text-ink hover:text-forest"
-                  >
-                    {c.name}
-                  </Link>
-                  <p className="text-xs text-ink-soft">
-                    {c.status} · ${c.raisedUsd.toLocaleString()} / $
-                    {c.goalUsd.toLocaleString()}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Link
-                  href={`/admin/cases/${c.slug}`}
-                  className="rounded px-2 py-1 text-xs font-medium text-ink-soft hover:bg-ink/5"
-                >
-                  Edit
-                </Link>
-                <button
-                  onClick={() => setDeleteSlug(c.slug)}
-                  className="rounded px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))}
+        <div className="card overflow-x-auto">
+          <table className="w-full min-w-[40rem] text-left text-sm">
+            <thead className="border-b border-line text-xs uppercase tracking-wider text-ink-faint">
+              <tr>
+                <th scope="col" className="px-4 py-3">Dog</th>
+                <th scope="col" className="px-4 py-3">Status</th>
+                <th scope="col" className="px-4 py-3 text-right">Raised</th>
+                <th scope="col" className="px-4 py-3 text-right">Goal</th>
+                <th scope="col" className="px-4 py-3"><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {cases.map((c) => (
+                <tr key={c.slug} className="border-b border-line last:border-0">
+                  <td className="px-4 py-3">
+                    <Link href={`/admin/cases/${c.slug}`} className="font-semibold text-ink hover:text-pine">{c.name}</Link>
+                    <span className="block text-xs text-ink-faint">{c.condition}{c.featured ? " · Featured" : ""}</span>
+                  </td>
+                  <td className="px-4 py-3"><CaseStatusBadge status={c.status} /></td>
+                  <td className="px-4 py-3 text-right tabular-nums">{usd(c.raisedUsd)} <span className="text-xs text-ink-faint">({percent(c.raisedUsd, c.goalUsd)}%)</span></td>
+                  <td className="px-4 py-3 text-right tabular-nums">{usd(c.goalUsd)}</td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="flex justify-end gap-3">
+                      <Link href={`/cases/${c.slug}`} className="text-pine underline-offset-4 hover:underline">View<span className="sr-only"> {c.name}</span></Link>
+                      <Link href={`/admin/cases/${c.slug}`} className="text-pine underline-offset-4 hover:underline">Edit<span className="sr-only"> {c.name}</span></Link>
+                      <button type="button" onClick={() => setPending(c.slug)} className="text-red-700 underline-offset-4 hover:underline">
+                        Delete<span className="sr-only"> {c.name}</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
-
       <ConfirmDialog
-        open={!!deleteSlug}
-        title="Delete Case"
-        message={`Are you sure you want to delete "${deleteSlug}"? This cannot be undone.`}
-        onConfirm={handleDelete}
-        onCancel={() => setDeleteSlug(null)}
+        open={pending !== null}
+        title="Delete this case?"
+        message="Cases with recorded clinic payments can't be deleted; mark them completed or memorial instead."
+        confirmLabel="Delete case"
+        onConfirm={confirmDelete}
+        onCancel={() => setPending(null)}
       />
-    </div>
+    </>
   );
 }
