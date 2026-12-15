@@ -60,10 +60,11 @@ describe("demo dataset", () => {
     expect(settingsSchema.safeParse(ds.settings).success).toBe(true);
   });
 
-  it("contains no references to the original organisation", () => {
+  it("does not present sample data as real organisational records", () => {
     const text = JSON.stringify(ds).toLowerCase();
-    for (const banned of ["wolf project", "sgt canines", "yourdogcanstay", "your dog can stay"]) {
-      expect(text.includes(banned), banned).toBe(false);
-    }
+    // Sample records must not borrow the founding dog's identity or the retired fictional brand.
+    expect(ds.cases.some((c) => c.slug === "wolf" || c.name.toLowerCase() === "wolf")).toBe(false);
+    expect(text.includes("tallgrass")).toBe(false);
+    for (const c of ds.cases) expect(c.story.toLowerCase(), c.slug).toMatch(/sample case/);
   });
 });

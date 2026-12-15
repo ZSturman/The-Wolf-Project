@@ -9,7 +9,7 @@ const AUTH = process.env.FIREBASE_AUTH_EMULATOR_HOST;
 const FIRESTORE = process.env.FIRESTORE_EMULATOR_HOST;
 if (!AUTH || !FIRESTORE) throw new Error("Run via `npm run test:integration` so the emulators are available.");
 process.env.DATA_BACKEND = "firestore";
-process.env.FIREBASE_PROJECT_ID = process.env.GCLOUD_PROJECT ?? "demo-tallgrass";
+process.env.FIREBASE_PROJECT_ID = process.env.GCLOUD_PROJECT ?? "demo-wolf-project";
 
 const PASSWORD = "integration-test-password";
 

@@ -65,13 +65,24 @@ test.describe("demo isolation @smoke", () => {
     expect(writes).toEqual([]);
   });
 
-  test("no references to the original organisation are served", async ({ page }) => {
+  test("sample data is labelled and the demo never claims to be the official site", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("When treatment exists");
+    await expect(page.getByRole("img", { name: /Wolf, a husky/ })).toBeVisible();
+    await page.goto("/cases");
+    await expect(page.getByText("Sample", { exact: true }).first()).toBeVisible();
+    await page.goto("/cases/juniper");
+    await expect(page.getByText("Sample case", { exact: true })).toBeVisible();
+    await page.goto("/transparency");
+    await expect(page.getByText("Sample figures")).toBeVisible();
+    await page.goto("/apply");
+    await expect(page.getByText(/This is a demonstration/)).toBeVisible();
     for (const route of ["/", "/about", "/cases", "/transparency", "/blog"]) {
       await page.goto(route);
       const html = (await page.content()).toLowerCase();
-      for (const banned of ["wolf project", "sgt canines", "yourdogcanstay", "your dog can stay"]) {
-        expect(html.includes(banned), `${route} contains ${banned}`).toBe(false);
-      }
+      expect(html.includes("tallgrass"), route).toBe(false);
+      // Canonical/OG URLs must point at the demo deployment, not the official domain.
+      expect(html.includes('content="https://yourdogcanstay.com'), route).toBe(false);
     }
   });
 });

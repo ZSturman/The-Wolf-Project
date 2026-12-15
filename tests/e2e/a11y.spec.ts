@@ -17,9 +17,10 @@ test.describe("accessibility (axe, WCAG 2.1 AA)", () => {
   test("keyboard users can skip to content and open the mobile menu", async ({ page, isMobile }) => {
     await page.goto("/");
     await page.keyboard.press("Tab");
-    // First tab stop inside the banner is "Learn more"; the skip link follows.
-    await page.keyboard.press("Tab");
+    // The skip link is the first tab stop on every page, ahead of the mode banner.
     await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#main$/);
     if (isMobile) {
       const btn = page.getByRole("button", { name: "Open menu" });
       await btn.focus();

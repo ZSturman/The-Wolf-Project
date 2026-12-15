@@ -51,6 +51,32 @@ describe("route handlers refuse writes in demo mode even without the proxy", () 
     expect((await POST(new Request("http://localhost/api/portal/clover", { method: "POST" }), ctx)).status).toBe(403);
   });
 
+  it("production intake stays closed unless INTAKE_ENABLED=true", async () => {
+    vi.stubEnv("DATA_BACKEND", "firestore");
+    vi.stubEnv("SITE_MODE", "production");
+    const { POST } = await import("@/app/api/applications/route");
+    const res = await POST(new Request("http://localhost/api/applications", { method: "POST", body: "{}", headers: { "content-type": "application/json" } }));
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ error: "Applications are not open." });
+  });
+
+  it("site mode and feature flags", async () => {
+    const mode = await import("@/lib/data/mode");
+    expect(mode.siteMode()).toBe("demo");
+    expect(mode.donationUrl()).toBeNull();
+    vi.stubEnv("DATA_BACKEND", "firestore");
+    expect(mode.siteMode()).toBe("development");
+    expect(mode.intakeEnabled()).toBe(true);
+    vi.stubEnv("SITE_MODE", "production");
+    expect(mode.intakeEnabled()).toBe(false);
+    vi.stubEnv("NEXT_PUBLIC_DONATION_URL", "http://insecure.example");
+    expect(mode.donationUrl()).toBeNull();
+    vi.stubEnv("NEXT_PUBLIC_DONATION_URL", "https://donate.example.org/form");
+    expect(mode.donationUrl()).toBe("https://donate.example.org/form");
+    vi.stubEnv("INTAKE_ENABLED", "true");
+    expect(mode.intakeEnabled()).toBe(true);
+  });
+
   it("demo repository is read-only and excludes applications from public reads", async () => {
     const { getRepository } = await import("@/lib/data/repository");
     const repo = await getRepository();

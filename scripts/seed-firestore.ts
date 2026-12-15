@@ -27,7 +27,7 @@ if (!emulator) {
   }
 }
 
-const projectId = projectArg ?? process.env.FIREBASE_PROJECT_ID ?? "demo-tallgrass";
+const projectId = projectArg ?? process.env.FIREBASE_PROJECT_ID ?? "demo-wolf-project";
 initializeApp({ projectId });
 const db = getFirestore();
 db.settings({ ignoreUndefinedProperties: true });

@@ -148,7 +148,7 @@ test.describe("end-to-end sandbox workflows", () => {
 
   test("admin navigation", async ({ page }) => {
     await page.goto("/admin");
-    await openAdminNav(page, "Journal");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Journal");
+    await openAdminNav(page, "Stories");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Stories");
   });
 });

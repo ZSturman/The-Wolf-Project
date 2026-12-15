@@ -16,7 +16,7 @@ test.describe("every route renders @smoke", () => {
       page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
       const res = await page.goto(route);
       expect(res?.status()).toBe(200);
-      await expect(page.getByRole("region", { name: "Demonstration notice" })).toContainText("Unofficial software demonstration");
+      await expect(page.getByRole("region", { name: "Demonstration notice" })).toContainText("Demonstration mode");
       await expect(page.locator("h1").first()).toBeVisible();
       expect(errors, errors.join("\n")).toEqual([]);
     });
@@ -82,7 +82,7 @@ test("case filters and search", async ({ page }) => {
 test("journal category filter and RSS feed", async ({ page, request }) => {
   await page.goto("/blog");
   await page.getByRole("button", { name: "Behind the build" }).click();
-  await expect(page.getByRole("link", { name: /Behind the build: a demo that can't collect anything/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Behind the build: a demonstration that can't collect anything/ })).toBeVisible();
   const feed = await request.get("/feed.xml");
   expect(feed.status()).toBe(200);
   expect(await feed.text()).toContain("<rss");
