@@ -1,4 +1,3 @@
-import { verifyAdmin } from "@/lib/auth/verify-token";
 import { error, json, readJson, serverClock } from "@/lib/api/http";
 import { isConnectedMode } from "@/lib/data/mode";
 import { getRepository } from "@/lib/data/repository";
@@ -6,6 +5,12 @@ import { applyAdminAction, isAdminAction } from "@/lib/domain/admin-actions";
 import type { Application, DogCase, Post, SiteSettings } from "@/types/site";
 
 export const runtime = "nodejs";
+
+/** Loaded lazily so demo mode never initialises the Firebase Admin SDK. */
+async function verifyAdmin(request: Request) {
+  const mod = await import("@/lib/auth/verify-token");
+  return mod.verifyAdmin(request);
+}
 
 const DEMO_MESSAGE = "The admin API is disabled in demo mode. The demo admin runs entirely in your browser.";
 
