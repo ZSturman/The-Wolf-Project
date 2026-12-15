@@ -1,20 +1,18 @@
 import "server-only";
 
-import { adminAuth } from "@/lib/db/firebase-admin";
+import { getAdminAuth } from "@/lib/firebase/admin";
 
 /**
  * Verifies a Firebase ID token AND requires the `admin: true` custom claim.
- * Any signed-in account without that claim is treated as unauthenticated,
- * so self-registered accounts cannot reach privileged routes.
+ * A self-registered account without that claim is treated as unauthenticated.
  */
-export async function verifyAuthToken(
-  request: Request,
-): Promise<{ uid: string } | null> {
+export async function verifyAdmin(request: Request): Promise<{ uid: string } | null> {
   const header = request.headers.get("Authorization");
   if (!header?.startsWith("Bearer ")) return null;
-  const token = header.slice(7);
+  const token = header.slice(7).trim();
+  if (!token || token.length > 4096) return null;
   try {
-    const decoded = await adminAuth.verifyIdToken(token, true);
+    const decoded = await getAdminAuth().verifyIdToken(token, true);
     if (decoded.admin !== true) return null;
     return { uid: decoded.uid };
   } catch {
