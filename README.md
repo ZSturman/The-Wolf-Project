@@ -1,211 +1,184 @@
-# The Wolf Project
+# Tallgrass Lifeline — fictional emergency vet-care platform
 
-The Wolf Project site is a Next.js + Firebase marketing and content platform for an access-to-care initiative under SGT Canines. The site explains the mission, publishes stories and case updates, tracks fundraising progress, and includes a custom admin panel for non-technical content editing.
+> **Unofficial software demonstration.** Tallgrass Lifeline is a fictional organisation created for a
+> portfolio project. This site is not operated, endorsed or authorised by any charity, animal-welfare
+> organisation or veterinary practice. Every clinic, dog, family, application, donation and place name
+> is invented. The public deployment cannot accept money, applications or personal information.
 
-## What The Site Does
+**Live demo:** https://the-wolf-pack.vercel.app
 
-The public site currently covers these jobs:
+A Next.js application that models the software an emergency veterinary assistance fund could run on:
+public case fundraising pages, a validated multi-step intake form, an admin review queue that turns
+approved applications into cases, a private tokenised family portal, and a public transparency
+dashboard. Every workflow is interactive in the public demo — and every change stays in the visitor's
+own browser.
 
-- Explains the mission behind The Wolf Project and Wolf's founding story.
-- Publishes informational pages about access to care, trust, transparency, and how the lifeline works.
-- Displays case pages with fundraising goals, progress, and status updates.
-- Displays blog posts and an RSS feed at `/feed.xml`.
-- Collects email signups through the `/api/subscribe` endpoint.
-- Promotes merchandise and donation pathways.
-- Provides a custom admin panel at `/admin` for content management.
+![Home page](docs/screenshots/home-desktop.png)
 
-## Stack
+## Features
 
-- Next.js 16 App Router
-- React 19
-- TypeScript
-- Tailwind CSS 4
-- Firebase Auth + Firestore for content persistence
-- Cloudinary for image uploads
-- Markdoc for long-form case and blog content
+| Area | What it demonstrates |
+|---|---|
+| **Cases** | Status filters, search, funding progress, treatment timelines, clinic payments, Markdoc stories |
+| **Intake** | Three-step form with per-step Zod validation, accessible error summaries, review and consent, sample-data fill |
+| **Admin** | Dashboard with chart, review queue (notes, approve/decline), case and journal editors with live preview, settings with validated fund allocation |
+| **Approval workflow** | Approving an application creates a draft case and a private family-portal link |
+| **Family portal** | Token-gated page where a family posts updates that appear in the admin record |
+| **Simulated giving** | Amount/frequency/case only — no payment or personal fields — updates progress, auto-marks funded cases and refreshes the dashboard |
+| **Transparency** | KPI tiles, stacked monthly giving chart with hover and table view, status breakdown, allocation bar, payments ledger |
+| **Journal** | Category filters, Markdoc articles, RSS feed |
 
-## Content Model
+| | |
+|---|---|
+| ![Case page](docs/screenshots/cases-juniper-desktop.png) | ![Transparency dashboard](docs/screenshots/transparency-desktop.png) |
+| ![Admin dashboard](docs/screenshots/admin-desktop.png) | ![Review queue](docs/screenshots/admin-applications-desktop.png) |
 
-All content is stored in Firestore with the following collections:
+<p>
+  <img src="docs/screenshots/home-mobile.png" alt="Home page on a phone" width="260">
+  <img src="docs/screenshots/apply-mobile.png" alt="Application form on a phone" width="260">
+</p>
 
-### Collections
+## Technology
 
-- `cases/{slug}` — Dog cases with fundraising goals, status, updates, and stories
-- `posts/{slug}` — Blog posts with Markdoc body content
+- **Next.js 16** (App Router, React 19, server components, `proxy.ts`)
+- **TypeScript** in strict mode, **Zod 4** schemas shared by browser and server
+- **Tailwind CSS 4** with a token-based design system (WCAG AA text contrast)
+- **Markdoc** for stories and articles (no raw HTML; external links sanitised)
+- **Firebase Admin** (Firestore + Auth) for the optional connected mode, emulator-first
+- **Vitest**, **Playwright** (Chromium, Firefox, WebKit, mobile) and **axe-core**
+- **GitHub Actions** CI; **Vercel** hosting
 
-### Singletons (`singletons/{key}`)
+## Architecture
 
-- `donationProgress` — Fundraising goal and amount raised
-- `applicationConfig` — Application open/closed state and messaging
-- `siteSettings` — Phase label, operational state, fund allocation
-- `homeContent` — Homepage hero, mission, CTA copy
-- `storyContent` — Our Story page sections and statistics
-- `processContent` — How It Works page steps and conditions
-- `trustContent` — Trust, impact, and transparency copy
-- `donationContent` — Donate and Join the Pack page messaging
-- `shopContent` — Shop page and product storytelling copy
-
-The runtime adapter in `lib/site-content.ts` reads Firestore first and falls back to `data/site-content.ts` defaults if a singleton entry is missing.
-
-### Still code-managed
-
-- Navigation and footer links
-- Social links
-- Some merch/product metadata and outbound product URLs
-- Support option cards
-- Asset registry data in `data/assets.ts`
-
-## Admin Panel
-
-The admin panel at `/admin` provides a full content management interface:
-
-- **Dashboard** — Overview of cases, posts, and singletons with a "Reset Demo Data" button
-- **Cases** — List, create, edit, and delete dog cases
-- **Blog Posts** — List, create, edit, and delete blog posts
-- **Site Settings** — Edit all 9 singletons through structured forms
-
-Authentication uses Firebase Auth (email/password). All mutations are protected by token verification.
-
-## Demo Banner
-
-A dismissible demo banner appears at the top of the site linking to the admin panel. It can be dismissed via the close button and uses localStorage to remember the dismissal.
-
-## Seed Data
-
-The seed system at `POST /api/seed` (auth-protected) resets all Firestore content to demo data. This can also be triggered from the admin dashboard's "Reset Demo Data" button.
-
-Seeded cases: Wolf (completed), Luna (active), Juniper (in-treatment), Scout (funded), Remy (memorial).
-
-Seeded posts: 5 editorial posts covering emergency care, case updates, and community stories.
-
-Seeded singletons: donationProgress, applicationConfig, siteSettings.
-
-## Local Setup
-
-1. Install dependencies.
-
-```bash
-pnpm install
+```
+app/(site)/…          public pages (server components read the repository)
+app/admin/…           admin UI (client) — talks to an AdminDataSource
+app/api/…             connected-mode API: admin actions, intake, portal, health
+proxy.ts              rejects every non-GET /api request unless DATA_BACKEND=firestore
+lib/domain/           pure, unit-tested rules: validation, actions, metrics
+lib/data/             Repository interface → demo (in-repo, read-only) | Firestore
+lib/sandbox/          browser sandbox (localStorage) + overlay hook for public pages
+data/demo/            deterministic synthetic dataset and money generator
 ```
 
-2. Create a local env file.
+**Two runtime modes**
+
+| | Demo (default, public) | Connected (local development) |
+|---|---|---|
+| Server data | Deterministic in-repo dataset, read-only | Firestore (emulator by default) |
+| Interactive features | Browser sandbox in `localStorage` | API routes → Firestore |
+| Admin access | Open; changes stay in the browser | Firebase Auth + `admin: true` custom claim |
+| Writes reaching the server | None — `proxy.ts` returns 403 | Validated, rate-limited, admin-gated |
+
+The same pure functions in `lib/domain/actions.ts` (`submitApplication`, `reviewApplication`,
+`upsertCase`, `recordSimulatedDonation`, …) power both modes, so the business rules are written and
+tested once. Public pages are statically prerendered from the seed; a small `useOverlay` hook swaps in
+the visitor's sandbox copy after hydration, so admin edits appear on public pages without a server.
+
+## Getting started
+
+Requirements: Node.js 20.9+ (CI uses 22), npm. Connected mode additionally needs the Firebase CLI and Java 11+.
 
 ```bash
-cp .env.example .env.local
+npm ci
+npm run dev            # http://localhost:3000 — demo mode, no configuration needed
 ```
 
-3. Start the app.
+### Connected mode (Firestore + Auth emulators)
 
 ```bash
-pnpm dev
+npm run emulators            # terminal 1: Auth :9099, Firestore :8080
+npm run seed:emulator        # terminal 2: loads the demo dataset + creates users
+npm run dev:connected        # terminal 2: http://localhost:3000/admin
 ```
 
-4. Open the site at `http://localhost:3000`.
+The seed script creates `admin@example.com` (with the admin claim) and `editor@example.com`
+(without it, to demonstrate authorisation). The password is `SEED_ADMIN_PASSWORD` or a documented
+local default. Connected mode refuses to use a real Firebase project unless
+`ALLOW_REMOTE_FIREBASE=true` is set deliberately.
 
-5. Open the admin panel at `http://localhost:3000/admin`.
+## Configuration
 
-## Environment Variables
+Copy `.env.example` to `.env.local` only if you need to change defaults. **The demo needs no
+environment variables.** Never set `DATA_BACKEND=firestore` on a public deployment.
 
-The checked-in template is `.env.example`.
+| Variable | Purpose |
+|---|---|
+| `DATA_BACKEND` | `demo` (default) or `firestore` |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata and RSS |
+| `FIRESTORE_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST`, `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST` | Emulator endpoints (set by the npm scripts) |
+| `FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_*` | Firebase project identifiers (connected mode) |
+| `ALLOW_REMOTE_FIREBASE`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Only for an intentional real project; not needed for the emulators |
 
-### Firebase (required)
+## Demonstration data
 
-- `NEXT_PUBLIC_FIREBASE_API_KEY` — Firebase client API key
-- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` — Firebase auth domain
-- `NEXT_PUBLIC_FIREBASE_PROJECT_ID` — Firebase project ID
-- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` — Firebase storage bucket
-- `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` — Firebase messaging sender ID
-- `NEXT_PUBLIC_FIREBASE_APP_ID` — Firebase app ID
-- `FIREBASE_PROJECT_ID` — Firebase project ID (server)
-- `FIREBASE_CLIENT_EMAIL` — Service account email
-- `FIREBASE_PRIVATE_KEY` — Service account private key
+`data/demo/` contains ten fictional dogs, five fictional clinics, eight journal posts, eight
+synthetic applications and ~750 simulated donations. Money is generated by a seeded PRNG
+(`mulberry32`, fixed reference date), so the dashboard is identical on every machine. Tests verify
+determinism, referential integrity, that each case's raised amount equals its donations, that
+contact details use `example.com` and `555-01xx`, and that no real organisation is referenced.
+See [data/demo/README.md](data/demo/README.md).
 
-### Cloudinary (required for image uploads)
+**Resetting:** in the browser, use *Reset demo data* in the banner or admin dashboard (clears the
+`tallgrass-demo-sandbox` localStorage key). In connected mode, rerun `npm run seed:emulator`.
 
-- `CLOUDINARY_CLOUD_NAME` — Cloudinary cloud name
-- `CLOUDINARY_API_KEY` — Cloudinary API key
-- `CLOUDINARY_API_SECRET` — Cloudinary API secret
-
-### Site
-
-- `NEXT_PUBLIC_SITE_URL` — Used for metadata and RSS feed URLs
-- `KIT_API_KEY` — Optional. Enables newsletter signup proxy to Kit
-- `KIT_FORM_ID` — Optional. The Kit form that receives subscriptions
-
-If the Kit variables are omitted, the subscribe endpoint returns success and logs the submitted email server-side.
-
-## Editing Workflow
-
-1. Sign in at `/admin/login` with your Firebase Auth credentials.
-2. Create, edit, or delete cases and blog posts from the admin panel.
-3. Edit site settings, donation progress, and other singletons from the Settings tab.
-4. Upload images via Cloudinary integration.
-5. Changes are persisted immediately to Firestore and reflected on the public site.
-
-## Repo Map
-
-- `app/` — Route files, API endpoints, and admin panel
-- `app/admin/` — Admin panel pages (login, dashboard, CRUD editors, settings)
-- `app/api/` — API routes for cases, posts, singletons, upload, seed, subscribe
-- `components/` — Reusable UI components
-- `components/admin/` — Admin-specific components (form-field, save-button, etc.)
-- `content/` — Legacy content files (kept for reference, not used at runtime)
-- `data/` — Code-managed defaults and assets
-- `lib/db/` — Firebase/Firestore data access layer
-- `lib/auth/` — Auth context and token verification
-- `lib/site-content.ts` — Server-side content adapter
-- `lib/site-url.ts` — Canonical site URL helper
-- `public/assets/` — Local media
-- `types/` — Shared TypeScript types
-
-## Production Requirements
-
-Before shipping to production, verify all of the following:
-
-1. Set `NEXT_PUBLIC_SITE_URL` to the canonical production domain.
-2. Decide whether email signup should be live.
-3. If email signup should be live, set `KIT_API_KEY` and `KIT_FORM_ID`.
-4. Confirm the public domain used for metadata, RSS, and social sharing is correct.
-5. Review every seeded dummy case, post, and singleton entry and replace or remove anything not meant for public launch.
-6. Confirm remote merch images from `yourdogcanstay.com` still resolve and are permitted by `next.config.ts`.
-7. Confirm redirects still reflect the intended information architecture:
-	 `/join-the-pack -> /donate`
-	 `/impact -> /transparency`
-8. Smoke test these routes before release:
-	 `/`
-	 `/our-story`
-	 `/how-it-works`
-	 `/our-promise`
-	 `/transparency`
-	 `/cases`
-	 `/blog`
-	 `/donate`
-	 `/shop`
-	 `/apply`
-	 `/feed.xml`
-	 `/admin`
-9. Verify all required static assets are present in `public/assets` and that externally hosted images are still available.
-
-## Known Limitations And TODOs
-
-- Donation progress `source: api` is not implemented yet. The schema exposes the setting, but the frontend still uses a placeholder/manual workflow.
-- `components/donation-progress-bar.tsx` still has the API fetch TODO for live donation sync.
-- Some site data is still intentionally code-managed rather than editable in the GUI.
-- The current demo content is operationally useful for testing, but it should be reviewed carefully before a public launch.
-
-## Recommended Release Process
-
-1. Edit content in the admin panel at `/admin`.
-2. Review changes on a local branch or staging deployment.
-3. Run lint and a production build.
-4. Have a human review copy, links, donation destinations, and legal/tax language.
-5. Merge and deploy.
-
-## Commands
+## Testing
 
 ```bash
-pnpm dev
-pnpm lint
-pnpm build
-pnpm start
+npm run lint && npm run typecheck
+npm test                     # Vitest unit tests (domain rules, dataset, server boundary)
+npm run test:integration     # API routes against Firestore/Auth emulators
+npm run build && npm run test:e2e   # Playwright: routes, workflows, security, axe a11y
 ```
+
+| Suite | Coverage |
+|---|---|
+| Unit (37) | Validation, state transitions, metrics, dataset integrity, proxy and route-handler refusal in demo mode |
+| Integration (5) | Firestore repository, intake validation, admin-claim enforcement, approval → portal, server-enforced intake closure |
+| End-to-end (170 across 4 browser projects) | Every route, navigation, filters, full apply → approve → portal flow, simulated giving, admin CRUD, settings validation, no network writes, headers, overflow, axe WCAG 2.1 AA |
+
+## Security and privacy
+
+- **No collection in the demo.** `proxy.ts` rejects all API writes with 403; route handlers also
+  refuse in demo mode (defence in depth); forms write only to `localStorage`; giving has no payment fields.
+- **Admin authorisation** requires a verified Firebase ID token *and* the `admin: true` custom claim.
+- **Private data separation.** Public reads never include applications; the portal API returns no
+  contact details and compares tokens in constant time.
+- **Validation** with shared Zod schemas, body size caps, rate limiting and a honeypot on public endpoints.
+- **Headers:** strict CSP (no `unsafe-eval` in production, no third-party origins), `frame-ancestors 'none'`,
+  `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Robots-Tag: noindex`, `robots.txt` disallow.
+- **Firestore rules** deny all direct client access; the seed script refuses to run outside the emulator
+  without explicit flags and never overwrites a project that already holds applications.
+
+See [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) for the December 2026 review.
+
+## Deployment
+
+Pushing to `main` deploys to Vercel through the GitHub integration. No environment variables are
+required; the deployment runs in demo mode. Verify after deploying:
+
+```bash
+curl -s https://the-wolf-pack.vercel.app/api/health            # {"mode":"demo","writesEnabled":false}
+curl -s -o /dev/null -w "%{http_code}\n" -X POST https://the-wolf-pack.vercel.app/api/applications   # 403
+E2E_BASE_URL=https://the-wolf-pack.vercel.app npx playwright test tests/e2e/security.spec.ts --project=desktop-chromium
+```
+
+## Known limitations
+
+- The demo sandbox is per-browser; nothing is shared between visitors (by design).
+- Connected mode is intended for local emulators; it has no email delivery, file uploads or payments.
+- The in-memory rate limiter is per server instance; a production deployment would need a shared store.
+- Illustrations are generated SVG portraits rather than photography.
+
+## Possible future work
+
+- Server-side sessions for admin (HTTP-only cookies) instead of bearer tokens in connected mode
+- Audit log of admin actions; role granularity beyond a single admin claim
+- Stripe test-mode integration behind the same simulated-giving interface
+- Visual regression tests for the screenshots above
+
+## Licence and assets
+
+All code, copy and illustrations in the current tree were written for this project. No licence file is
+included yet, so the default is all rights reserved. Third-party packages are used under their own
+(MIT/Apache-2.0/OFL) licences; fonts are Manrope and Newsreader via Fontsource (SIL Open Font License).

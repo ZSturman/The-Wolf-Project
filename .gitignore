@@ -79,3 +79,21 @@ coverage/
 # Git maintenance: confirmed local files (retained on disk)
 # Local Better Workspace UI state and absolute workspace bindings
 /Project.betterproject
+
+# Test and tooling output
+/test-results/
+/playwright-report/
+/blob-report/
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Local-only evidence and screenshots of the previous prototype (contain third-party branding)
+/docs/evidence/
+/docs/images/
+/docs/screenshots/before/
+
+# macOS Finder metadata
+Icon?
+._*
