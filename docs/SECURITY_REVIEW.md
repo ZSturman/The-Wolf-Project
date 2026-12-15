@@ -40,6 +40,24 @@ with the same power. No applications were ever stored, so no applicant data was 
 concern:** low, but the generic demo account has an unknown, possibly shared password and should be
 deleted, and self-registration should be disabled before production use.
 
+## Self-registration: what can an unknown account reach? (verified 15 December 2026)
+
+Email/password self-registration is still enabled on the Firebase project. Every path a newly
+registered account could use was checked, without creating any accounts:
+
+| Path | Result |
+|---|---|
+| Firestore directly from a client | Denied: the only deployed ruleset is `allow read, write: if false` |
+| Cloud Storage / Realtime Database | Not provisioned (no buckets; Realtime Database API never enabled) |
+| Current public deployment | Demo mode: does not use Firebase; all API writes 403, admin API 404 |
+| Connected/production code | Requires the `admin: true` custom claim; self-registered accounts never have it (integration-tested) |
+| Older Vercel deployments (pre-fix code with the service-account key baked in) | All 8 retained deployments are behind Vercel Deployment Protection (team login); public aliases point only at the current build |
+
+**Conclusion:** no exploitable path today. Disabling self-registration (Firebase console →
+Authentication → Settings → User actions) remains recommended hardening before production; it does
+not affect existing accounts, and the platform has no sign-up flow. Rotating the service-account key
+also neutralises the copies baked into the protected older deployments.
+
 ## Services needed for production
 
 | Service | Needed? | Notes |
