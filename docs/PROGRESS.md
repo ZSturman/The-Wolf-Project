@@ -53,6 +53,16 @@ have reached Vercel runtime logs (short retention, not accessible from this sess
 | `npm run test:e2e` (desktop Chromium, Pixel 7, Firefox smoke, iPhone 14 WebKit smoke) | 170/170 pass |
 | Connected-mode browser check (emulators): sign-in, non-admin denied, approve, portal, public case | pass (manual script) |
 
-## Remaining
+## Release (2026-12-14)
 
-- [ ] Docs/README, CI workflow, commit, push, deploy, live verification.
+- Pushed to `origin/main` (`b9b4f53`, then fix `aa42c74`); Vercel production deployment succeeded.
+- CI (lint/typecheck/unit/build/audit, emulator integration, Playwright) green on both commits.
+- Live verification: `/api/health` reports demo mode; all API writes 403; full Playwright suite
+  (170 tests, 4 browser projects) passes against https://the-wolf-pack.vercel.app.
+- Live-only bug found and fixed: `/api/admin` returned 500 on Vercel (eager Firebase Admin import).
+
+## Owner decisions outstanding
+
+See docs/SECURITY_REVIEW.md "Owner actions recommended": disable Firebase self-signup or delete the
+old project, remove/rotate unused Vercel credentials, decide on history rewrite, repo/alias rename,
+choose a licence. Local `main` still holds unpublished audit-doc commits (not pushed by design).
