@@ -8,9 +8,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: getSiteUrlAsUrl(),
+  robots: { index: false, follow: false },
   title: {
-    default: "The Wolf Project | Your Dog Can Stay",
-    template: "%s | The Wolf Project",
+    default: "Unofficial demo — portfolio project",
+    template: "%s | Unofficial demo",
   },
   description:
     "The Wolf Project helps families access emergency veterinary care so dogs can stay in the homes where they belong.",
